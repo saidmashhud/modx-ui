@@ -1,4 +1,4 @@
-import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { css, html, nothing, type PropertyDeclarations, type PropertyValues, type TemplateResult } from 'lit';
 import { base, define, directionOf, MxElement, nextId, kitStrings } from './base.js';
 import './icons.js';
 import './display.js';
@@ -229,6 +229,7 @@ export class MxCommandList extends MxElement {
     query: { type: String },
     emptyText: { type: String, attribute: 'empty-text' },
     nosearch: { type: Boolean, reflect: true },
+    nofilter: { type: Boolean },
     active: { state: true },
   };
   /** `{ value, label, group?, hint?, keywords?, icon?, shortcut?, disabled? }[]`. */
@@ -245,6 +246,8 @@ export class MxCommandList extends MxElement {
   declare emptyText: string;
   /** Hide the search field (short lists). It stays focused off-screen, so typing still filters (type-ahead). */
   declare nosearch: boolean;
+  /** Show `items` as given, in order: the app filters on `mx-query` (a server search, mx-combobox's own matching). */
+  declare nofilter: boolean;
   declare active: number;
   private listId = nextId('list');
 
@@ -257,6 +260,7 @@ export class MxCommandList extends MxElement {
     this.query = '';
     this.emptyText = '';
     this.nosearch = false;
+    this.nofilter = false;
     this.active = 0;
   }
 
@@ -291,7 +295,7 @@ export class MxCommandList extends MxElement {
 
   get filtered(): CommandItem[] {
     const q = this.query.trim().toLowerCase();
-    if (!q) return this.items;
+    if (!q || this.nofilter) return this.items;
     const ranked = this.items
       .map((it) => {
         // An exact word in label/keywords (e.g. an identifier like "ENG-1") always outranks prefix matches ("ENG-17").
@@ -439,7 +443,7 @@ export function openPicker(o: PickerOptions): () => void {
   return close;
 }
 
-/* ───────────── mx-dialog (native <dialog>: top layer, inert background, Esc) ───────────── */
+/* ───────────── mx-dialog / mx-drawer (native <dialog>: top layer, inert background, Esc) ───────────── */
 
 /** The focused element, looking into shadow roots. */
 function deepActive(): HTMLElement | null {
@@ -448,23 +452,126 @@ function deepActive(): HTMLElement | null {
   return a;
 }
 
+/* header, body and footer of every modal frame */
+const modalCss = css`
+  dialog::backdrop { background: var(--mx-backdrop); backdrop-filter: blur(2px); }
+  header { display: flex; align-items: center; gap: var(--mx-space-2); padding: var(--mx-space-3) var(--mx-space-4); border-bottom: 1px solid var(--mx-border); }
+  h2 { flex: 1; margin: 0; font: var(--mx-weight-medium) var(--mx-text-md) / 1.3 var(--mx-font-sans); color: var(--mx-text-secondary); }
+  .body { overflow: auto; min-height: 0; }
+  footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--mx-space-2); padding: var(--mx-space-3) var(--mx-space-4); border-top: 1px solid var(--mx-border); }
+  footer:not(:has(slot[name='footer'])) { display: none; }
+  .x { all: unset; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
+  .x:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
+  .x:focus-visible { box-shadow: var(--mx-focus-ring); }
+`;
+
+/**
+ * What mx-dialog and mx-drawer share: a native modal <dialog> (top layer; the page behind is inert, so focus stays
+ * inside), Esc and a backdrop click close it — a press that starts inside (selecting text and releasing outside)
+ * does not — and on close focus returns to what had it before.
+ */
+export abstract class MxModal extends MxElement {
+  static properties: PropertyDeclarations = { open: { type: Boolean, reflect: true }, heading: { type: String } };
+  /** Shown as a modal. */
+  declare open: boolean;
+  /** Title in the header (and the accessible name); without it there is no header. */
+  declare heading: string;
+
+  constructor() {
+    super();
+    this.open = false;
+    this.heading = '';
+  }
+
+  /** Focus before opening, given back on close. */
+  protected returnTo: HTMLElement | null = null;
+  /** The press that may end in a backdrop click began on the backdrop. */
+  protected downOutside = false;
+
+  protected updated(changed: Map<string, unknown>) {
+    const d = this.renderRoot.querySelector('dialog');
+    if (!d || !changed.has('open')) return;
+    if (this.open && !d.open) {
+      this.returnTo = deepActive();
+      d.showModal();
+      if (!dialogStack.includes(this)) dialogStack.push(this);
+    }
+    if (!this.open && d.open) d.close();
+  }
+
+  /** Close it (focus returns to what had it before). */
+  close() {
+    this.open = false;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    const k = dialogStack.indexOf(this);
+    if (k !== -1) dialogStack.splice(k, 1);
+  }
+
+  protected onClose(e?: Event) {
+    /* the close event is queued: if the dialog was opened again before it arrived, it is still open — keep it so */
+    const reopened = !!(e?.currentTarget as HTMLDialogElement | null)?.open;
+    if (!reopened) {
+      const k = dialogStack.indexOf(this);
+      if (k !== -1) dialogStack.splice(k, 1);
+      if (this.open) this.open = false;
+      const back = this.returnTo;
+      this.returnTo = null;
+      if (back?.isConnected) {
+        const now = deepActive();
+        if (!now || now === document.body || this.contains(now) || this.renderRoot.contains(now)) back.focus({ preventScroll: true });
+      }
+    }
+    this.emit('mx-close');
+  }
+
+  /** On the backdrop: the dialog element itself was hit outside its box (`::backdrop` hits report the dialog). */
+  protected outside(e: MouseEvent): boolean {
+    const d = e.currentTarget as HTMLElement;
+    if (e.target !== d) return false;
+    const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+
+  protected onBackdrop(e: MouseEvent) {
+    const close = this.downOutside && this.outside(e);
+    this.downOutside = false;
+    if (close) this.close();
+  }
+
+  /** `data-pos` of the <dialog> (alignment, placement). */
+  protected abstract pos(): string;
+  /** Inline style of the <dialog> (its size). */
+  protected abstract frameStyle(): string;
+
+  render() {
+    return html`<dialog part="dialog" style=${this.frameStyle()} data-pos=${this.pos()} aria-label=${this.heading || nothing}
+      @close=${this.onClose} @cancel=${(e: Event) => { e.preventDefault(); this.close(); }}
+      @pointerdown=${(e: PointerEvent) => { this.downOutside = this.outside(e); }} @click=${this.onBackdrop}>
+      ${this.heading ? html`<header><h2>${this.heading}</h2><slot name="header-end"></slot>
+        <button class="x" aria-label=${kitStrings.close} @click=${() => this.close()}><mx-icon name="x" size="14"></mx-icon></button></header>` : nothing}
+      <div class="body"><slot></slot></div>
+      <footer><slot name="footer"></slot></footer>
+    </dialog>`;
+  }
+}
+
 /**
  * Modal dialog on the native <dialog> (top layer; the page behind is inert, so focus stays inside). Esc and a click on
  * the backdrop close it — a press that starts inside (selecting text and releasing outside) does not. On close, focus
- * returns to what had it before. Emits `mx-close`.
+ * returns to what had it before. Emits `mx-close`. Full screen on phones.
  *
  * @tagname mx-dialog
  * @fires mx-close - Closed (×, Esc, backdrop, or `open = false`).
  * @slot - The body.
  * @slot footer - Buttons, at the inline end (the footer is hidden without them).
  * @slot header-end - Next to the heading, before ×.
+ * @csspart dialog - The native <dialog>.
  */
-export class MxDialog extends MxElement {
-  static properties = { open: { type: Boolean, reflect: true }, heading: { type: String }, width: { type: String }, align: { type: String } };
-  /** Shown as a modal. */
-  declare open: boolean;
-  /** Title in the header (and the accessible name); without it there is no header. */
-  declare heading: string;
+export class MxDialog extends MxModal {
+  static properties = { width: { type: String }, align: { type: String } };
   /** Width on wider screens (any CSS length; default 560px). Full screen on phones. */
   declare width: string;
   /** top (default: 12vh from the top) or center. */
@@ -472,13 +579,14 @@ export class MxDialog extends MxElement {
 
   constructor() {
     super();
-    this.open = false;
-    this.heading = '';
     this.width = '560px';
     this.align = 'top';
   }
 
-  static styles = [base, css`
+  protected pos() { return this.align; }
+  protected frameStyle() { return `--w:${this.width}`; }
+
+  static styles = [base, modalCss, css`
     dialog {
       padding: 0; border: 0; width: min(var(--w), calc(100vw - 32px)); max-height: calc(100vh - 32px);
       background: var(--mx-surface-raised); color: var(--mx-text); border-radius: var(--mx-radius-xl); box-shadow: var(--mx-shadow-dialog);
@@ -488,12 +596,11 @@ export class MxDialog extends MxElement {
         overlay var(--mx-duration-base) allow-discrete, display var(--mx-duration-base) allow-discrete;
     }
     dialog:not([open]) { display: none; }
-    dialog[data-align='top'] { margin-top: 12vh; }
+    dialog[data-pos='top'] { margin-top: 12vh; }
     dialog[open] { opacity: 1; transform: none; }
     @starting-style { dialog[open] { opacity: 0; transform: translateY(8px) scale(0.98); } }
-    dialog::backdrop { background: var(--mx-backdrop); backdrop-filter: blur(2px); }
     @media (max-width: 640px) {
-      dialog, dialog[data-align='top'] {
+      dialog, dialog[data-pos='top'] {
         width: 100vw; max-width: 100vw; height: var(--mx-viewport-height, 100dvh); max-height: var(--mx-viewport-height, 100dvh); margin: 0; border-radius: 0; box-shadow: none;
         transform: translateY(24px); padding: var(--mx-safe-top, 0px) var(--mx-safe-right, 0px) 0 var(--mx-safe-left, 0px); box-sizing: border-box;
       }
@@ -506,82 +613,84 @@ export class MxDialog extends MxElement {
       /* home-indicator gap, dropped while the keyboard covers that edge */
       footer { padding-bottom: calc(var(--mx-space-3) + max(0px, var(--mx-safe-bottom, 0px) - var(--mx-keyboard-inset, 0px))); }
     }
-    header { display: flex; align-items: center; gap: var(--mx-space-2); padding: var(--mx-space-3) var(--mx-space-4); border-bottom: 1px solid var(--mx-border); }
-    h2 { flex: 1; margin: 0; font: var(--mx-weight-medium) var(--mx-text-md) / 1.3 var(--mx-font-sans); color: var(--mx-text-secondary); }
-    .body { overflow: auto; min-height: 0; }
-    footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--mx-space-2); padding: var(--mx-space-3) var(--mx-space-4); border-top: 1px solid var(--mx-border); }
-    footer:not(:has(slot[name='footer'])) { display: none; }
-    .x { all: unset; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
-    .x:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
-    .x:focus-visible { box-shadow: var(--mx-focus-ring); }
   `];
-
-  /** Focus before opening, given back on close. */
-  private returnTo: HTMLElement | null = null;
-  /** The press that may end in a backdrop click began on the backdrop. */
-  private downOutside = false;
-
-  protected updated(changed: Map<string, unknown>) {
-    const d = this.renderRoot.querySelector('dialog');
-    if (!d || !changed.has('open')) return;
-    if (this.open && !d.open) {
-      this.returnTo = deepActive();
-      d.showModal();
-      dialogStack.push(this);
-    }
-    if (!this.open && d.open) d.close();
-  }
-
-  /** Close the dialog (focus returns to what had it before). */
-  close() {
-    this.open = false;
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    const k = dialogStack.indexOf(this);
-    if (k !== -1) dialogStack.splice(k, 1);
-  }
-
-  private onClose() {
-    const k = dialogStack.indexOf(this);
-    if (k !== -1) dialogStack.splice(k, 1);
-    if (this.open) this.open = false;
-    const back = this.returnTo;
-    this.returnTo = null;
-    if (back?.isConnected) {
-      const now = deepActive();
-      if (!now || now === document.body || this.contains(now) || this.renderRoot.contains(now)) back.focus({ preventScroll: true });
-    }
-    this.emit('mx-close');
-  }
-
-  /** On the backdrop: the dialog element itself was hit outside its box (`::backdrop` hits report the dialog). */
-  private outside(e: MouseEvent): boolean {
-    const d = e.currentTarget as HTMLElement;
-    if (e.target !== d) return false;
-    const r = d.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-  }
-
-  private onBackdrop(e: MouseEvent) {
-    const close = this.downOutside && this.outside(e);
-    this.downOutside = false;
-    if (close) this.close();
-  }
-
-  render() {
-    return html`<dialog style="--w:${this.width}" data-align=${this.align} aria-label=${this.heading || nothing}
-      @close=${this.onClose} @cancel=${(e: Event) => { e.preventDefault(); this.close(); }}
-      @pointerdown=${(e: PointerEvent) => { this.downOutside = this.outside(e); }} @click=${this.onBackdrop}>
-      ${this.heading ? html`<header><h2>${this.heading}</h2><slot name="header-end"></slot>
-        <button class="x" aria-label=${kitStrings.close} @click=${() => this.close()}><mx-icon name="x" size="14"></mx-icon></button></header>` : nothing}
-      <div class="body"><slot></slot></div>
-      <footer><slot name="footer"></slot></footer>
-    </dialog>`;
-  }
 }
 define('mx-dialog', MxDialog);
+
+/**
+ * A side sheet on the native modal <dialog>, sliding in from an edge: `placement` start / end (logical: the inline
+ * end is the left in RTL), left / right (physical), or bottom (a sheet with a handle). Everything mx-dialog does —
+ * focus stays inside (the page behind is inert), Esc and a backdrop click close it, focus returns on close, pickers
+ * opened inside mount inside it. On phones a side drawer leaves a strip of the page visible and follows the safe
+ * areas; a bottom drawer sits on the on-screen keyboard, like the kit's bottom sheets.
+ *
+ * @tagname mx-drawer
+ * @fires mx-close - Closed (×, Esc, backdrop, or `open = false`).
+ * @slot - The body (scrolls).
+ * @slot footer - Buttons, at the inline end (hidden without them).
+ * @slot header-end - Next to the heading, before ×.
+ * @csspart dialog - The native <dialog>.
+ */
+export class MxDrawer extends MxModal {
+  static properties = { placement: { type: String, reflect: true }, size: { type: String } };
+  /** end (default), start, left, right or bottom. */
+  declare placement: 'start' | 'end' | 'left' | 'right' | 'bottom';
+  /** Width of a side drawer, or the largest height of a bottom one (any CSS length; default 360px / 85dvh). */
+  declare size: string;
+
+  constructor() {
+    super();
+    this.placement = 'end';
+    this.size = '';
+  }
+
+  /** The physical edge: start / end resolved with the writing direction. */
+  private get edge(): 'left' | 'right' | 'bottom' {
+    const p = this.placement;
+    if (p === 'left' || p === 'right' || p === 'bottom') return p;
+    const rtl = directionOf(this) === 'rtl';
+    return (p === 'start') !== rtl ? 'left' : 'right';
+  }
+
+  protected pos() { return this.edge; }
+  protected frameStyle() { return this.size ? `--size:${this.size}` : ''; }
+
+  static styles = [base, modalCss, css`
+    dialog {
+      position: fixed; padding: 0; border: 0; margin: 0; max-width: none; max-height: none; box-sizing: border-box;
+      background: var(--mx-surface-raised); color: var(--mx-text); box-shadow: var(--mx-shadow-dialog);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform var(--mx-duration-slow) var(--mx-ease-out), opacity var(--mx-duration-base) var(--mx-ease-out),
+        overlay var(--mx-duration-slow) allow-discrete, display var(--mx-duration-slow) allow-discrete;
+    }
+    dialog:not([open]) { display: none; }
+    dialog[data-pos='left'], dialog[data-pos='right'] {
+      inset-block: 0; height: var(--mx-viewport-height, 100dvh); width: min(var(--size, 360px), calc(100vw - 48px));
+      padding-top: var(--mx-safe-top, 0px);
+    }
+    dialog[data-pos='left'] { left: 0; right: auto; border-radius: 0 var(--mx-radius-xl) var(--mx-radius-xl) 0; transform: translateX(-100%); padding-left: var(--mx-safe-left, 0px); }
+    dialog[data-pos='right'] { right: 0; left: auto; border-radius: var(--mx-radius-xl) 0 0 var(--mx-radius-xl); transform: translateX(100%); padding-right: var(--mx-safe-right, 0px); }
+    dialog[data-pos='bottom'] {
+      inset-inline: 0; top: auto; bottom: var(--mx-keyboard-inset, 0px); width: 100%;
+      max-height: min(var(--size, 85dvh), calc(var(--mx-viewport-height, 100dvh) - var(--mx-safe-top, 0px) - 16px));
+      border-radius: var(--mx-radius-xl) var(--mx-radius-xl) 0 0; transform: translateY(100%);
+      padding: 0 var(--mx-safe-right, 0px) max(0px, var(--mx-safe-bottom, 0px) - var(--mx-keyboard-inset, 0px)) var(--mx-safe-left, 0px);
+    }
+    dialog[data-pos='bottom']::before { content: ''; display: block; flex: none; width: 36px; height: 4px; margin: 8px auto 2px; border-radius: 2px; background: var(--mx-border-strong); }
+    dialog[open] { transform: none; }
+    @starting-style {
+      dialog[open][data-pos='left'] { transform: translateX(-100%); }
+      dialog[open][data-pos='right'] { transform: translateX(100%); }
+      dialog[open][data-pos='bottom'] { transform: translateY(100%); }
+    }
+    .body { flex: 1; }
+    dialog[data-pos='bottom'] .body { flex: 0 1 auto; }
+    footer { padding-bottom: calc(var(--mx-space-3) + max(0px, var(--mx-safe-bottom, 0px) - var(--mx-keyboard-inset, 0px))); }
+    dialog[data-pos='bottom'] footer { padding-bottom: var(--mx-space-3); }
+    @media (max-width: 640px) { header { min-height: 52px; } .x { width: 36px; height: 36px; } }
+  `];
+}
+define('mx-drawer', MxDrawer);
 
 /* ───────────── mx-tooltip ───────────── */
 
@@ -764,6 +873,6 @@ define('mx-toast-region', MxToastRegion);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'mx-popover': MxPopover; 'mx-command-list': MxCommandList; 'mx-dialog': MxDialog; 'mx-tooltip': MxTooltip; 'mx-toast-region': MxToastRegion;
+    'mx-popover': MxPopover; 'mx-command-list': MxCommandList; 'mx-dialog': MxDialog; 'mx-drawer': MxDrawer; 'mx-tooltip': MxTooltip; 'mx-toast-region': MxToastRegion;
   }
 }

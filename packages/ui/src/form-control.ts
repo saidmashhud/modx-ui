@@ -46,6 +46,8 @@ export interface FormState {
   missing: boolean;
   /** Shown by the browser for a missing value. */
   message: string;
+  /** Another failed constraint (a value out of range, a rejected file), checked after `missing`. */
+  invalid?: { flags: ValidityStateFlags; message: string } | null;
   /** Where the browser anchors its validation bubble (an element inside the shadow root). */
   anchor?: HTMLElement | null;
 }
@@ -56,6 +58,7 @@ export function applyFormState(i: FormInternals | null, s: FormState): void {
   try {
     i.setFormValue(s.value, s.state === undefined ? s.value : s.state);
     if (s.missing) i.setValidity({ valueMissing: true }, s.message, s.anchor ?? undefined);
+    else if (s.invalid) i.setValidity(s.invalid.flags, s.invalid.message, s.anchor ?? undefined);
     else i.setValidity({});
   } catch { /* a stand-in without validity support */ }
 }
