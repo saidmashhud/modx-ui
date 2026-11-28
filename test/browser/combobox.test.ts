@@ -88,7 +88,7 @@ describe('mx-combobox', () => {
   });
 
   it('manual (async): mx-filter (debounced) gets the query, options are shown as given, loading; the label survives new results', async () => {
-    const { el, input } = await combo<MxCombobox>('mx-combobox', 'manual debounce="60"');
+    const { el, input } = await combo<MxCombobox>('mx-combobox', 'manual debounce="400"');
     const queries: string[] = [];
     el.addEventListener('mx-filter', (e) => {
       queries.push((e as CustomEvent<string>).detail);
@@ -97,10 +97,10 @@ describe('mx-combobox', () => {
     });
     await userEvent.click(input);
     await userEvent.keyboard('zz');
-    await tick(20);
-    expect(queries).toEqual([]);
+    expect(queries).toEqual([]); /* not yet: debounced */
     await until(() => queries.length === 1);
-    expect(queries).toEqual(['zz']);
+    await tick(450);
+    expect(queries).toEqual(['zz']); /* one call for both keystrokes */
     await until(() => !el.loading);
     await settle(el.shadowRoot!);
     /* not matched locally: shown as the app gave them */
