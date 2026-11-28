@@ -11,6 +11,8 @@ export * from './file-drop.js';
 export * from './form-control.js';
 export * from './overlay.js';
 export * from './nav.js';
+export * from './layout.js';
+export * from './status.js';
 export * from './pickers.js';
 export * from './observe.js';
 export * from './markdown.js';
