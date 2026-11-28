@@ -56,6 +56,14 @@ sync.update('todos', id, { done: true });                             // follows
           <li>Temporary ids are replaced by the server’s — also inside writes still waiting in the queue.</li>
           <li>Several tabs: <code>localStorageSync</code> merges on every save with what another tab stored (union of both queues, minus writes either tab finished).</li>
         </ul>
+        <p>Show it to people with <code>&lt;mx-sync-indicator&gt;</code>: give it the engine and it follows <code>status$</code> and the
+          queue — online, syncing, offline, “3 queued”, error (the tooltip carries the error). The kit reads the engine structurally
+          (<code>status$</code>, <code>store.select</code>), so <code>@saidmashhud/modx-ui</code> still does not depend on the store.</p>
+        <pre><code>import { bindSyncIndicator, syncIndicatorState } from '@saidmashhud/modx-ui';
+
+indicator.engine = sync;                          // follows the engine while connected
+const stop = bindSyncIndicator(indicator, sync);  // or bind by hand, stop() to let go
+syncIndicatorState('offline', 3);                 // "queued": map a SyncStatus yourself</code></pre>
 
         <h2>Idempotency: a retry is applied once</h2>
         <p>When a write’s answer is lost (the connection drops after the server committed), the client cannot know whether it landed.
