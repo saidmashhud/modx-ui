@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-11-29
 
 Wave 1: 19 new elements (25 → 44), the forms, status and layout pieces apps kept building by hand. Every one is
 keyboard- and screen-reader-checked against the WAI-ARIA APG pattern it implements, works right to left and on phones,
