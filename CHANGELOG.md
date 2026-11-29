@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1 — 2026-11-29
+
+- **Fix (WebKit on Linux — GTK, WPE):** a blocked submit no longer makes controls vanish. These browsers draw the
+  validation bubble inside the anchor element's own user-agent shadow root, which from then on hides the anchor's
+  children. `mx-checkbox` and `mx-switch` anchored it to their row / button and collapsed to 0×0 (and could not be
+  clicked again); the triggers of `mx-select`, `mx-date-picker`, `mx-date-range-picker` and the `mx-file-drop` button lost
+  their content. Each now anchors the bubble to an empty box laid over the control (`validationAnchor` in `base`).
+  Safari on macOS, Chromium and Firefox were not affected.
+
 ## 0.4.0 — 2026-11-29
 
 Wave 1: 19 new elements (25 → 44), the forms, status and layout pieces apps kept building by hand. Every one is
