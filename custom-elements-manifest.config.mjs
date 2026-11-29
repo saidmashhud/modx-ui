@@ -26,9 +26,10 @@ function internalStates() {
     packageLinkPhase({ customElementsManifest }) {
       for (const mod of customElementsManifest.modules) {
         for (const d of mod.declarations ?? []) {
-          const hidden = states.get(d.name) ?? new Set();
-          if (d.members) d.members = d.members.filter((m) => !hidden.has(m.name) && m.privacy !== 'private' && m.privacy !== 'protected');
-          if (d.attributes) d.attributes = d.attributes.filter((a) => !hidden.has(a.fieldName ?? a.name));
+          /* a state is internal in subclasses too (members inherited from a shared base carry inheritedFrom) */
+          const hidden = (m) => (states.get(m.inheritedFrom?.name ?? d.name) ?? new Set()).has(m.fieldName ?? m.name);
+          if (d.members) d.members = d.members.filter((m) => !hidden(m) && m.privacy !== 'private' && m.privacy !== 'protected');
+          if (d.attributes) d.attributes = d.attributes.filter((a) => !hidden(a));
           /* MxElement.emit(name, …) dispatches a variable event name: the real ones are documented with @fires */
           if (d.events) d.events = d.events.filter((e) => e.name && e.name !== 'name');
         }

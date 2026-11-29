@@ -1,8 +1,9 @@
 # @saidmashhud/modx-ui
 
-`mx-*` web components on Lit 3: buttons, form controls (form-associated: they submit, validate and reset with a
-`<form>`), select, date and month pickers, popovers, command list, dialog, tooltip, toasts, navigation, display
-and a safe markdown renderer. Pair it with `@saidmashhud/modx-tokens`.
+44 `mx-*` web components on Lit 3: buttons, form controls (form-associated: they submit, validate and reset with a
+`<form>`) — text, money, checkbox, radio, switch, select, combobox, multiselect, date / range / month pickers, file
+drop — popovers, command list, dialog, drawer, tooltip, toasts, tabs, accordion, alerts, progress, skeletons, badges,
+a sync indicator for SyncEngine apps, navigation, display and a safe markdown renderer. Pair it with `@saidmashhud/modx-tokens`.
 
 ```sh
 npm i @saidmashhud/modx-ui @saidmashhud/modx-tokens lit

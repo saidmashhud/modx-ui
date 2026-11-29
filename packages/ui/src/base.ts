@@ -83,6 +83,17 @@ export const kitStrings = {
   /** Hint in the date picker's text box. Empty (default): derived from `locale` in the order dates are typed and
    * shown ("mm/dd/yyyy" for en-US, "dd.mm.yyyy" for ru-RU). Set it only to translate the letters, keeping that order. */
   dateFormatHint: '',
+  /** mx-date-range-picker presets (`rangePresets()`). */
+  last7Days: 'Last 7 days', last30Days: 'Last 30 days', lastMonth: 'Last month',
+  /** mx-multiselect. */
+  selectAll: 'Select all',
+  /** mx-money-input: the currency picker's name; `min` / `max` messages (`{min}`, `{max}`: the formatted limit). */
+  currency: 'Currency', rangeUnderflow: 'Must be at least {min}.', rangeOverflow: 'Must be at most {max}.',
+  /** mx-file-drop. `{name}` / `{max}` are filled in. */
+  dropFiles: 'Drop files here or', browse: 'Choose files', browseOne: 'Choose a file',
+  fileTooLarge: '{name} is larger than {max}.', fileTypeRejected: '{name} is not an accepted file type.',
+  /** mx-sync-indicator. `{n}`: the number of writes waiting. */
+  syncOnline: 'Online', syncSyncing: 'Syncing…', syncOffline: 'Offline', syncQueued: '{n} queued', syncError: 'Sync failed',
 };
 export type KitStrings = typeof kitStrings;
 const kitListeners = new Set<(s: KitStrings) => void>();
@@ -121,6 +132,11 @@ export function directionOf(el: Element | null | undefined): 'ltr' | 'rtl' {
 export function inlineStep(key: string, dir: 'ltr' | 'rtl'): -1 | 0 | 1 {
   const d = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
   return (dir === 'rtl' && d ? -d : d) as -1 | 0 | 1;
+}
+
+/** A kit string with `{key}` placeholders filled: `kitFormat(kitStrings.syncQueued, { n: 3 })` → "3 queued". */
+export function kitFormat(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 }
 
 export const nextId = (p = 'mx') => `${p}-${++uid}`;

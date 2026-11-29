@@ -7,7 +7,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import '../../packages/ui/src/index.js';
 import type { MxSelect } from '../../packages/ui/src/pickers.js';
-import type { MxToastRegion, MxDialog } from '../../packages/ui/src/overlay.js';
+import type { MxToastRegion, MxDialog, MxDrawer } from '../../packages/ui/src/overlay.js';
+import type { MxCombobox, MxMultiselect } from '../../packages/ui/src/combobox.js';
 import { mount, settle, shadow, tick, until } from './helpers.js';
 
 /* the calendar marks "today": pin the clock (Date only, timers stay real) */
@@ -51,7 +52,90 @@ describe.each(['dark', 'light'] as const)('%s theme', (theme) => {
   });
 });
 
+/* wave 1: choices, combobox / multiselect, money, files, status, tabs, accordion */
+const PEOPLE = [{ value: 'ada', label: 'Ada Lovelace' }, { value: 'alan', label: 'Alan Turing' }, { value: 'grace', label: 'Grace Hopper' }];
+
+describe.each(['dark', 'light'] as const)('wave 1, %s theme', (theme) => {
+  it('choices and pickers', async () => {
+    await themed(theme);
+    const { root } = await mount(`<mx-checkbox checked>Email me</mx-checkbox><mx-checkbox indeterminate>All issues</mx-checkbox><mx-checkbox>Weekly digest</mx-checkbox>
+      <mx-radio-group label="Priority" value="b" orientation="horizontal"><mx-radio value="a">Low</mx-radio><mx-radio value="b">Medium</mx-radio><mx-radio value="c" disabled>High</mx-radio></mx-radio-group>
+      <mx-combobox label="Assignee" value="grace" block></mx-combobox>
+      <mx-multiselect label="Reviewers" block></mx-multiselect>
+      <mx-money-input label="Amount" value="1234567.5" currency="TJS"></mx-money-input>
+      <mx-date-range-picker label="Period" block></mx-date-range-picker>
+      <mx-file-drop label="Attachments">PDF or PNG, up to 10 MB</mx-file-drop>`,
+    { style: 'display:grid;gap:12px;padding:12px;width:340px;background:var(--mx-bg)' });
+    root.querySelector<MxCombobox>('mx-combobox')!.options = PEOPLE;
+    const ms = root.querySelector<MxMultiselect>('mx-multiselect')!;
+    ms.options = PEOPLE;
+    ms.values = ['ada', 'alan'];
+    const range = root.querySelector<HTMLElement & { startDay: string; endDay: string }>('mx-date-range-picker')!;
+    range.startDay = '2026-11-02';
+    range.endDay = '2026-11-15';
+    await settle();
+    await tick(300);
+    await shot(root, `wave1-fields-${theme}`);
+  });
+
+  it('status', async () => {
+    await themed(theme);
+    const { root } = await mount(`<mx-alert tone="info" heading="Heads up">Sync runs every minute.</mx-alert>
+      <mx-alert tone="success" dismissible>Saved.</mx-alert><mx-alert tone="warning">Working offline: 3 changes queued.</mx-alert>
+      <mx-alert tone="danger" heading="Could not save">The server refused the change. <mx-button slot="actions" size="sm">Retry</mx-button></mx-alert>
+      <mx-progress label="Uploading" value="64" show-value></mx-progress>
+      <div style="display:flex;gap:16px;align-items:center"><mx-badge count="3"></mx-badge><mx-badge count="120" tone="danger"></mx-badge><mx-badge count="7" tone="neutral"></mx-badge>
+        <mx-badge dot><mx-icon name="bell"></mx-icon></mx-badge>
+        <mx-sync-indicator state="online"></mx-sync-indicator><mx-sync-indicator state="queued" pending="3"></mx-sync-indicator><mx-sync-indicator state="error"></mx-sync-indicator></div>
+      <div><mx-skeleton lines="2"></mx-skeleton></div>`,
+    { style: 'display:grid;gap:12px;padding:12px;width:420px;background:var(--mx-bg)' });
+    /* the skeleton pulses: hold it still for the comparison */
+    for (const s of root.querySelectorAll('mx-skeleton')) for (const x of s.shadowRoot!.querySelectorAll<HTMLElement>('.s')) x.style.animation = 'none';
+    await settle();
+    await tick(300);
+    await shot(root, `wave1-status-${theme}`);
+  });
+
+  it('tabs and accordion', async () => {
+    await themed(theme);
+    const { root } = await mount(`<mx-tabs label="Issue" value="activity"><mx-tab panel="overview">Overview</mx-tab><mx-tab panel="activity">Activity</mx-tab><mx-tab panel="files" disabled>Files</mx-tab>
+        <mx-tab-panel name="overview">Overview</mx-tab-panel><mx-tab-panel name="activity">Two comments today.</mx-tab-panel><mx-tab-panel name="files">Files</mx-tab-panel></mx-tabs>
+      <mx-accordion><mx-accordion-item heading="Shipping" open>Ships in two days.</mx-accordion-item><mx-accordion-item heading="Returns">Thirty days.</mx-accordion-item></mx-accordion>`,
+    { style: 'display:grid;gap:16px;padding:12px;width:360px;background:var(--mx-bg)' });
+    await settle();
+    await tick(400);
+    await shot(root, `wave1-layout-${theme}`);
+  });
+});
+
 describe('overlays', () => {
+  it('combobox list open (dark)', async () => {
+    await themed('dark');
+    const { root } = await mount('<mx-combobox label="Assignee" style="width:260px"></mx-combobox>', { style: 'padding:12px;height:260px' });
+    const cb = root.querySelector<MxCombobox>('mx-combobox')!;
+    cb.options = PEOPLE;
+    await settle();
+    await userEvent.click(shadow(cb, 'input'));
+    await userEvent.keyboard('a');
+    await until(() => cb.shadowRoot!.querySelector('.pop')?.matches(':popover-open'));
+    await settle(cb.shadowRoot!);
+    await tick(300);
+    await shot(shadow(cb, '.pop'), 'combobox-open');
+  });
+
+  it('drawer (light)', async () => {
+    await themed('light');
+    const { root } = await mount(`<mx-drawer heading="Filters" size="320px"><div style="padding:16px;display:grid;gap:12px">
+      <mx-input label="Search" value="sync"></mx-input><mx-checkbox checked>Only mine</mx-checkbox></div>
+      <mx-button slot="footer">Reset</mx-button><mx-button slot="footer" variant="primary">Apply</mx-button></mx-drawer>`);
+    const d = root.querySelector<MxDrawer>('mx-drawer')!;
+    d.open = true;
+    await settle();
+    await tick(500);
+    (document.activeElement as HTMLElement | null)?.blur();
+    await shot(shadow(d, 'dialog'), 'drawer-light');
+  });
+
   it('date picker calendar (dark)', async () => {
     await themed('dark');
     const { root } = await mount('<mx-date-picker label="Due" value="2026-11-18"></mx-date-picker>');
@@ -92,6 +176,20 @@ describe('overlays', () => {
 });
 
 describe('right to left', () => {
+  it('wave 1 components', async () => {
+    await themed('light');
+    const { root } = await mount(`<mx-checkbox checked>إشعارات</mx-checkbox>
+      <mx-radio-group label="الأولوية" value="b" orientation="horizontal"><mx-radio value="a">منخفضة</mx-radio><mx-radio value="b">متوسطة</mx-radio></mx-radio-group>
+      <mx-money-input label="المبلغ" value="2500" currency="USD"></mx-money-input>
+      <mx-progress label="رفع" value="40" show-value></mx-progress>
+      <mx-tabs label="المهمة"><mx-tab>نظرة عامة</mx-tab><mx-tab>النشاط</mx-tab><mx-tab-panel>محتوى</mx-tab-panel><mx-tab-panel>نشاط</mx-tab-panel></mx-tabs>
+      <mx-badge count="5"><mx-icon name="bell"></mx-icon></mx-badge>`,
+    { dir: 'rtl', lang: 'ar', style: 'display:grid;gap:12px;padding:12px;width:320px;background:var(--mx-bg)' });
+    await settle();
+    await tick(400);
+    await shot(root, 'rtl-wave1-light');
+  });
+
   it('date picker calendar', async () => {
     await themed('dark');
     const { root } = await mount('<mx-date-picker label="الموعد" value="2026-11-18"></mx-date-picker>', { dir: 'rtl', lang: 'ar' });

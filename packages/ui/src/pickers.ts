@@ -1,4 +1,4 @@
-import { css, html, nothing, type PropertyValues } from 'lit';
+import { css, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
 import { base, define, directionOf, inlineStep, kitStrings, MxElement, nextId } from './base.js';
 import { FormControl, formDataOf } from './form-control.js';
 import type { CommandItem, MxCommandList, MxPopover } from './overlay.js';
@@ -404,7 +404,7 @@ export interface DateRangeChange { start: number | null; end: number | null; sta
  */
 export class MxDatePicker extends MxElement {
   static formAssociated = true;
-  static properties = {
+  static properties: PropertyDeclarations = {
     value: { converter: msOrMonth },
     mode: { type: String, reflect: true },
     name: { type: String, reflect: true },
@@ -461,7 +461,7 @@ export class MxDatePicker extends MxElement {
   declare required: boolean;
   declare formDisabled: boolean;
   private uid = nextId('dp');
-  private fc = new FormControl(this);
+  protected fc = new FormControl(this);
 
   static shadowRootOptions = { ...MxElement.shadowRootOptions, delegatesFocus: true };
 
@@ -654,7 +654,7 @@ export class MxDatePicker extends MxElement {
     this.hide();
   }
 
-  private commitRange(a: string, b: string) {
+  protected commitRange(a: string, b: string) {
     const [s, e] = a <= b ? [a, b] : [b, a];
     this.start = s ? dayToMs(s) : null;
     this.end = e ? dayToMs(e) : null;
@@ -740,6 +740,9 @@ export class MxDatePicker extends MxElement {
       })}</tr>`)}</tbody></table>`;
   }
 
+  /** Extra content at the top of the day calendar (mx-date-range-picker: presets). */
+  protected extras(): unknown { return nothing; }
+
   private display() {
     if (this.range) {
       const s = msToDay(this.start), e = msToDay(this.end);
@@ -789,6 +792,7 @@ export class MxDatePicker extends MxElement {
           <input class="typed" aria-label=${hint} placeholder=${hint}
             .value=${this.range ? '' : this.ms != null ? this.fmt(msToDay(this.ms), { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''}
             @input=${this.onTyped} @keydown=${this.onTypedKey} />
+          ${this.extras()}
           <div class="top">
             <button class="nav" type="button" aria-label=${kitStrings.prevMonth} @click=${() => { this.focusDay = addMonthsD(this.focusDay, -1); }}><mx-icon name="chevron-left" size="14"></mx-icon></button>
             <b id="${this.uid}-m" aria-live="polite">${monthLabel}</b>
@@ -806,6 +810,120 @@ export class MxDatePicker extends MxElement {
 }
 define('mx-date-picker', MxDatePicker);
 
+/* ───────────── mx-date-range-picker ───────────── */
+
+/** A ready-made range: its label and both ends ("YYYY-MM-DD" or epoch ms at 00:00 UTC). */
+export interface RangePreset { label: string; start: string | number; end: string | number }
+
+/** Common presets ending `today` ("YYYY-MM-DD", default: today): the last 7 and 30 days, this month (to today) and
+ * last month, labelled with `kitStrings` (`last7Days`, `last30Days`, `thisMonth`, `lastMonth`). */
+export function rangePresets(today: string = todayD()): RangePreset[] {
+  const first = `${today.slice(0, 7)}-01`;
+  const prevFirst = addMonthsD(first, -1);
+  return [
+    { label: kitStrings.last7Days, start: addDaysD(today, -6), end: today },
+    { label: kitStrings.last30Days, start: addDaysD(today, -29), end: today },
+    { label: kitStrings.thisMonth, start: first, end: today },
+    { label: kitStrings.lastMonth, start: prevFirst, end: addDaysD(first, -1) },
+  ];
+}
+
+const dayOf = (v: string | number | null | undefined): string => (typeof v === 'number' ? msToDay(v) : typeof v === 'string' && dayToMs(v) != null ? v : '');
+
+/**
+ * A start and an end day: mx-date-picker in `range` mode (the same calendar, keys, typed dates, bottom sheet on
+ * phones) with optional `presets` — buttons over the calendar that pick a whole range at once ("Last 7 days"; see
+ * `rangePresets()`). Pick the start, then the end (in either order); the days between are shaded as you move.
+ * `start` / `end` are epoch ms at 00:00 UTC; `startDay` / `endDay` read and write "YYYY-MM-DD".
+ * Form-associated: submits both ends under `name` ("YYYY-MM-DD", start then end), or each under its own name with
+ * `start-name` / `end-name`; `required` needs both ends.
+ *
+ * @tagname mx-date-range-picker
+ * @fires mx-change - A range was picked (or cleared); detail: `{ start, end, startDay, endDay }`.
+ * @csspart trigger - The field-styled button.
+ */
+export class MxDateRangePicker extends MxDatePicker {
+  static properties = {
+    presets: { attribute: false },
+    startName: { type: String, attribute: 'start-name' },
+    endName: { type: String, attribute: 'end-name' },
+  };
+  /** Preset ranges shown over the calendar, `{ label, start, end }[]` (e.g. `rangePresets()`); none by default. */
+  declare presets: RangePreset[] | null;
+  /** Submit the start under this name (with `end-name`) instead of both ends under `name`. */
+  declare startName: string;
+  /** Submit the end under this name. */
+  declare endName: string;
+
+  constructor() {
+    super();
+    this.range = true;
+    this.presets = null;
+    this.startName = '';
+    this.endName = '';
+  }
+
+  /** The start as "YYYY-MM-DD" ('' when not set). */
+  get startDay(): string { return msToDay(this.start); }
+  set startDay(d: string) { this.start = d ? dayToMs(d) : null; }
+  /** The end as "YYYY-MM-DD" ('' when not set). */
+  get endDay(): string { return msToDay(this.end); }
+  set endDay(d: string) { this.end = d ? dayToMs(d) : null; }
+
+  protected willUpdate(changed: PropertyValues<this>) {
+    /* always a range (never a single day or a month) */
+    this.range = true;
+    this.mode = 'day';
+    super.willUpdate(changed);
+  }
+
+  protected updated() {
+    super.updated();
+    if (!this.startName && !this.endName) return;
+    const fd = typeof FormData === 'undefined' ? null : new FormData();
+    if (fd && this.startName) fd.append(this.startName, msToDay(this.start));
+    if (fd && this.endName) fd.append(this.endName, msToDay(this.end));
+    this.fc.sync({
+      value: fd, missing: this.required && (this.start == null || this.end == null), message: kitStrings.valueMissing,
+      anchor: this.renderRoot.querySelector<HTMLElement>('.trigger'),
+    });
+  }
+
+  formStateRestoreCallback(state: unknown) {
+    if ((this.startName || this.endName) && typeof FormData !== 'undefined' && state instanceof FormData) {
+      const s = this.startName ? state.get(this.startName) : null, e = this.endName ? state.get(this.endName) : null;
+      this.start = typeof s === 'string' && s ? dayToMs(s) : null;
+      this.end = typeof e === 'string' && e ? dayToMs(e) : null;
+      return;
+    }
+    super.formStateRestoreCallback(state);
+  }
+
+  static styles = [...MxDatePicker.styles, css`
+    .presets { display: flex; flex-wrap: wrap; gap: var(--mx-space-1); }
+    .preset { all: unset; box-sizing: border-box; height: var(--mx-control-xs); padding: 0 var(--mx-space-2); border-radius: var(--mx-radius-full);
+      border: 1px solid var(--mx-border-strong); font-size: var(--mx-text-sm); color: var(--mx-text-secondary); cursor: pointer; white-space: nowrap; }
+    .preset:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
+    .preset[aria-pressed='true'] { background: var(--mx-surface-selected); border-color: var(--mx-accent); color: var(--mx-text); }
+    .preset:focus-visible { box-shadow: var(--mx-focus-ring); }
+    @media (pointer: coarse) { .preset { height: var(--mx-control-sm); } }
+  `];
+
+  protected extras() {
+    const list = this.presets ?? [];
+    if (!list.length) return nothing;
+    const s = this.startDay, e = this.endDay;
+    return html`<div class="presets" role="group" aria-label=${this.label || kitStrings.pickDate}>
+      ${list.map((p) => {
+        const ps = dayOf(p.start), pe = dayOf(p.end);
+        return html`<button type="button" class="preset" aria-pressed=${ps === s && pe === e ? 'true' : 'false'}
+          @click=${() => { if (ps && pe) this.commitRange(ps, pe); }}>${p.label}</button>`;
+      })}
+    </div>`;
+  }
+}
+define('mx-date-range-picker', MxDateRangePicker);
+
 declare global {
-  interface HTMLElementTagNameMap { 'mx-select': MxSelect; 'mx-date-picker': MxDatePicker }
+  interface HTMLElementTagNameMap { 'mx-select': MxSelect; 'mx-date-picker': MxDatePicker; 'mx-date-range-picker': MxDateRangePicker }
 }

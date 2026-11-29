@@ -1,5 +1,51 @@
 # Changelog
 
+## Unreleased
+
+Wave 1: 19 new elements (25 → 44), the forms, status and layout pieces apps kept building by hand. Every one is
+keyboard- and screen-reader-checked against the WAI-ARIA APG pattern it implements, works right to left and on phones,
+uses tokens only, and is tested in Chromium, Firefox and WebKit with axe-core in both themes.
+
+- **Forms** (all form-associated: submit, `required`, reset, a disabled `<fieldset>`, state restore):
+  - `mx-checkbox` — `aria-checked` true / false / mixed (`indeterminate`; a click checks it, as natively), Space toggles.
+  - `mx-radio-group` + `mx-radio` — one Tab stop, arrows move and check (mirrored in RTL), disabled radios skipped;
+    vertical or `orientation="horizontal"`; `<mx-radio checked>` seeds the value.
+  - `mx-combobox` — searchable single select (APG combobox + listbox, focus stays in the text box). `manual` +
+    `mx-filter` (with `debounce`) + `loading` for server search; a chosen value keeps its label when results change;
+    `clearable`. `matchOptions()` is the local matching.
+  - `mx-multiselect` — chips inside the field (each with a named remove button; Backspace removes the last), search,
+    a list that stays open, "Select all" (the shown options) / "Clear"; submits one entry per value.
+  - `mx-money-input` — amount + currency. **Value format: a decimal string** (`"1234.50"`, `.`, no grouping, the
+    currency's digits); `minor` reads / writes minor units. Grouping as you type in the locale (caret kept); `.` or `,`
+    start the fraction where they are not the group separator; currencies TJS, USD, RUB, UZS, EUR by default
+    (`currencies`); `currency-name` submits the currency too; `min` / `max` give range errors; `signed`. Helpers
+    `parseMoney`, `formatMoney`, `toMinor`, `fromMinor`, `currencyDigits`, `numberSeparators`, `MONEY_CURRENCIES`.
+  - `mx-date-range-picker` — `mx-date-picker` in range mode (same calendar, keys, typed dates, sheet on phones) with
+    `presets` (`rangePresets()`: last 7 / 30 days, this month, last month), `startDay` / `endDay`, `start-name` /
+    `end-name`.
+  - `mx-file-drop` — drop or choose; `accept`, `max-size`, `multiple` checked, refused files listed (`role="alert"`) and
+    reported on `mx-reject`; the list has per-file remove buttons; submits the files (multipart). Only the button on
+    touch screens. No upload logic. `formatBytes()`, `fileAccepted()`.
+- **Status:** `mx-progress` (determinate / indeterminate, label, `show-value`, still for reduced motion),
+  `mx-skeleton` (text lines / rect / circle, `aria-hidden`), `mx-alert` (info / success / warning / danger — alert vs
+  status role, `dismissible` with a cancelable `mx-dismiss`, `actions` slot), `mx-badge` (count, `max` → "99+", `dot`,
+  sits on a slotted element's corner, `label` for assistive tech), `mx-sync-indicator` (online / syncing / offline /
+  queued N / error): `.engine = sync` follows a modx-store `SyncEngine` (`status$` and the queue length, read
+  structurally — no store dependency), or `bindSyncIndicator()` / `syncIndicatorState()`.
+- **Layout:** `mx-tabs` + `mx-tab` + `mx-tab-panel` (roving tabindex, ← / → mirrored in RTL, Home / End, `activation`
+  auto / manual, `orientation="vertical"`, the list scrolls on phones), `mx-accordion` + `mx-accordion-item` (single or
+  `multiple`, ↓ / ↑ / Home / End between headings, closed content inert, height animated), `mx-drawer` (native modal
+  `<dialog>`: focus trap, Esc, backdrop, focus return, pickers mount inside; `placement` start / end / left / right /
+  bottom; on phones a side drawer leaves a strip of the page and a bottom drawer sits on the keyboard).
+- **Shared:** `mx-dialog` and `mx-drawer` extend a new `MxModal` base (no change to `mx-dialog`'s API). Fix: closing a
+  dialog and opening it again before the close event arrived closed it again. `mx-command-list` `nofilter` (show
+  `items` as given). `FormState.invalid` (a validity flag other than `valueMissing`). New kit strings (`selectAll`,
+  `currency`, `rangeUnderflow`, `rangeOverflow`, `dropFiles`, `browse`, `browseOne`, `fileTooLarge`,
+  `fileTypeRejected`, `sync*`, `last7Days`, `last30Days`, `lastMonth`) and `kitFormat()` for their `{placeholders}`.
+  Icons `upload`, `minus`. The manifest hides Lit states inherited from a shared base class.
+- **Docs:** a page with live demos for each new element (Fields, Overlays, Layout, Status groups), the forms table and
+  the store guide (binding the sync indicator) updated.
+
 ## 0.3.0 — 2026-11-25
 
 Toward 1.0: real-browser tests, right-to-left, a docs site.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import '../../packages/ui/src/index.js';
 import { setKitStrings } from '../../packages/ui/src/base.js';
-import { dayToMs, type MxDatePicker } from '../../packages/ui/src/pickers.js';
+import { dayToMs, rangePresets, type MxDatePicker, type MxDateRangePicker } from '../../packages/ui/src/pickers.js';
 import { active, expectAccessible, expectSubmitBlocked, mount, settle, shadow, until } from './helpers.js';
 
 async function picker(attrs: string, wrap = (s: string) => s) {
@@ -224,5 +224,68 @@ describe('mx-date-picker mode="month"', () => {
     const { root, el, trigger } = await picker('mode="month" value="2026-06"');
     await open(el, trigger);
     await expectAccessible(root);
+  });
+});
+
+describe('mx-date-range-picker', () => {
+  async function rangePicker(attrs: string, wrap = (s: string) => s) {
+    const { root } = await mount(wrap(`<mx-date-range-picker label="Period" ${attrs}></mx-date-range-picker>`));
+    const el = root.querySelector<MxDateRangePicker>('mx-date-range-picker')!;
+    return { root, el, trigger: shadow<HTMLButtonElement>(el, '.trigger') };
+  }
+
+  it('is always a range: start then end with the day picker’s calendar and keys', async () => {
+    const { el, trigger } = await rangePicker('');
+    el.startDay = '2026-11-02';
+    el.endDay = '2026-11-06';
+    await settle();
+    const onChange = vi.fn();
+    el.addEventListener('mx-change', (e) => onChange((e as CustomEvent).detail));
+    await open(el as unknown as MxDatePicker, trigger);
+    expect(focusedDay()).toBe('2026-11-02');
+    await userEvent.keyboard('{Enter}{ArrowRight}{ArrowRight}{Enter}');
+    expect(onChange).toHaveBeenCalledWith({ start: dayToMs('2026-11-02'), end: dayToMs('2026-11-04'), startDay: '2026-11-02', endDay: '2026-11-04' });
+    expect([el.startDay, el.endDay]).toEqual(['2026-11-02', '2026-11-04']);
+    el.range = false;
+    await settle();
+    expect(el.range).toBe(true);
+  });
+
+  it('presets pick a whole range; the matching one is pressed', async () => {
+    const { el, trigger } = await rangePicker('');
+    el.presets = rangePresets('2026-11-25');
+    await settle();
+    await open(el as unknown as MxDatePicker, trigger);
+    const buttons = [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.preset')];
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['Last 7 days', 'Last 30 days', 'This month', 'Last month']);
+    await userEvent.click(buttons[3]!);
+    expect([el.startDay, el.endDay]).toEqual(['2026-10-01', '2026-10-31']);
+    await open(el as unknown as MxDatePicker, trigger);
+    expect([...el.shadowRoot!.querySelectorAll('.preset')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'true']);
+    await expectAccessible(el);
+  });
+
+  it('rangePresets() ends today: 7 and 30 days back, this month, last month', () => {
+    expect(rangePresets('2026-03-10').map((p) => [p.start, p.end])).toEqual([
+      ['2026-03-04', '2026-03-10'], ['2026-02-09', '2026-03-10'], ['2026-03-01', '2026-03-10'], ['2026-02-01', '2026-02-28'],
+    ]);
+  });
+
+  it('submits both ends under name, or under start-name / end-name; required needs both', async () => {
+    const { root, el } = await rangePicker('name="period" required', (s) => `<form>${s}</form>`);
+    const form = root.querySelector('form')!;
+    expectSubmitBlocked(form);
+    el.startDay = '2026-11-01';
+    el.endDay = '2026-11-30';
+    await settle();
+    expect(new FormData(form).getAll('period')).toEqual(['2026-11-01', '2026-11-30']);
+    el.startName = 'from';
+    el.endName = 'to';
+    await settle();
+    const fd = new FormData(form);
+    expect([fd.get('from'), fd.get('to'), fd.has('period')]).toEqual(['2026-11-01', '2026-11-30', false]);
+    el.endDay = '';
+    await settle();
+    expect(el.checkValidity()).toBe(false);
   });
 });

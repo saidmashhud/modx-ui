@@ -18,10 +18,13 @@ export const GUIDE: NavGroup = {
 
 export const COMPONENT_GROUPS: { title: string; tags: string[] }[] = [
   { title: 'Actions', tags: ['mx-button', 'mx-icon', 'mx-kbd'] },
-  { title: 'Fields', tags: ['mx-input', 'mx-textarea', 'mx-select', 'mx-date-picker', 'mx-switch', 'mx-segmented'] },
-  { title: 'Overlays', tags: ['mx-dialog', 'mx-popover', 'mx-command-list', 'mx-tooltip', 'mx-toast-region'] },
+  { title: 'Fields', tags: ['mx-input', 'mx-textarea', 'mx-money-input', 'mx-select', 'mx-combobox', 'mx-multiselect', 'mx-date-picker', 'mx-date-range-picker',
+    'mx-checkbox', 'mx-radio-group', 'mx-radio', 'mx-switch', 'mx-segmented', 'mx-file-drop'] },
+  { title: 'Overlays', tags: ['mx-dialog', 'mx-drawer', 'mx-popover', 'mx-command-list', 'mx-tooltip', 'mx-toast-region'] },
+  { title: 'Layout', tags: ['mx-tabs', 'mx-tab', 'mx-tab-panel', 'mx-accordion', 'mx-accordion-item'] },
   { title: 'Navigation', tags: ['mx-nav-item', 'mx-breadcrumbs'] },
-  { title: 'Display', tags: ['mx-avatar', 'mx-chip', 'mx-stat', 'mx-empty', 'mx-spinner', 'mx-status-icon', 'mx-priority-icon', 'mx-illustration', 'mx-markdown'] },
+  { title: 'Status', tags: ['mx-alert', 'mx-progress', 'mx-skeleton', 'mx-badge', 'mx-sync-indicator', 'mx-spinner'] },
+  { title: 'Display', tags: ['mx-avatar', 'mx-chip', 'mx-stat', 'mx-empty', 'mx-status-icon', 'mx-priority-icon', 'mx-illustration', 'mx-markdown'] },
 ];
 
 export function navGroups(allTags: string[]): NavGroup[] {

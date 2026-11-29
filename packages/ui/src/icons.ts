@@ -43,6 +43,8 @@ export const ICONS: Record<string, SVGTemplateResult> = {
   paperclip: svg`<path d="m12.5 7.5-4.75 4.75a2.75 2.75 0 0 1-3.9-3.9L8.6 3.6a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3L9.5 5.3"/>`,
   book: svg`<path d="M2.75 3.5c1.75-.65 3.5-.45 5.25.75 1.75-1.2 3.5-1.4 5.25-.75v9c-1.75-.65-3.5-.45-5.25.75-1.75-1.2-3.5-1.4-5.25-.75z"/><path d="M8 4.25v9"/>`,
   file: svg`<path d="M4 1.75h5l3 3v9.5H4z"/><path d="M9 1.75v3h3"/>`,
+  upload: svg`<path d="M8 10.75v-8M4.75 5.75 8 2.5l3.25 3.25M3 13.5h10"/>`,
+  minus: svg`<path d="M4 8h8"/>`,
   download: svg`<path d="M8 2.5v8M4.75 7.5 8 10.75l3.25-3.25M3 13.5h10"/>`,
   settings: svg`<circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05"/>`,
   template: svg`<rect x="2.75" y="2.75" width="10.5" height="10.5" rx="2" stroke-dasharray="2 1.5"/><path d="M5.5 6h5M5.5 8.5h3"/>`,

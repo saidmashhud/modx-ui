@@ -36,12 +36,22 @@ week start come from `setKitStrings()`, which re-renders elements already on the
 
 ## @saidmashhud/modx-ui
 
-`mx-button` `mx-icon` (16 px line set) `mx-kbd` `mx-avatar` `mx-chip` `mx-spinner` `mx-empty` (with an isometric scene) `mx-stat`
-`mx-illustration` + `iso()` (the site's isometric line work) · `enter` (keyframes for views arriving)
-`mx-status-icon` `mx-priority-icon` · `mx-input` `mx-textarea` (auto-grow) `mx-segmented` `mx-switch`
-`mx-select` `mx-date-picker` · `mx-popover` (Popover API, flip positioning) `mx-command-list` (fuzzy,
-keyboard, multi-select, ARIA combobox / listbox) `openPicker()` `mx-dialog` (native modal) `mx-tooltip`
-`mx-toast-region` · `mx-nav-item` `mx-breadcrumbs` · `mx-markdown` (safe renderer, no innerHTML).
+44 elements.
+
+- **Actions and display:** `mx-button` `mx-icon` (16 px line set) `mx-kbd` `mx-avatar` `mx-chip` `mx-empty` (with an isometric
+  scene) `mx-stat` `mx-illustration` + `iso()` (the site's isometric line work) `mx-status-icon` `mx-priority-icon`
+  `mx-markdown` (safe renderer, no innerHTML) · `enter` (keyframes for views arriving).
+- **Fields** (form-associated): `mx-input` `mx-textarea` (auto-grow, @mentions) `mx-money-input` (amount + currency, a
+  decimal-string value) `mx-select` `mx-combobox` (searchable, async) `mx-multiselect` (chips, select all)
+  `mx-date-picker` (day, range, month) `mx-date-range-picker` (presets) `mx-checkbox` (indeterminate) `mx-radio-group` +
+  `mx-radio` `mx-switch` `mx-segmented` `mx-file-drop` (drag and drop, no upload logic).
+- **Overlays:** `mx-dialog` (native modal) `mx-drawer` (side / bottom sheet) `mx-popover` (Popover API, flip
+  positioning) `mx-command-list` (fuzzy, keyboard, multi-select, ARIA combobox / listbox) `openPicker()` `mx-tooltip`
+  `mx-toast-region`.
+- **Layout and navigation:** `mx-tabs` + `mx-tab` + `mx-tab-panel` `mx-accordion` + `mx-accordion-item` `mx-nav-item`
+  `mx-breadcrumbs`.
+- **Status:** `mx-alert` `mx-progress` `mx-skeleton` `mx-badge` `mx-spinner` `mx-sync-indicator` (follows a
+  SyncEngine: online, syncing, offline, N queued, error).
 `ObserveController` binds any RxJS-compatible stream to a Lit host without the kit depending on rxjs.
 
 ```ts

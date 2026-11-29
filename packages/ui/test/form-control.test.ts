@@ -4,7 +4,16 @@ import { applyFormState, attachFormInternals, formDataOf, type FormInternals, ty
 import '../src/form.js';
 import '../src/pickers.js';
 import '../src/button.js';
+import '../src/choice.js';
+import '../src/combobox.js';
+import '../src/money.js';
+import '../src/file-drop.js';
 import type { MxButton } from '../src/button.js';
+import type { MxCheckbox, MxRadioGroup } from '../src/choice.js';
+import type { MxCombobox, MxMultiselect } from '../src/combobox.js';
+import type { MxMoneyInput } from '../src/money.js';
+import type { MxFileDrop } from '../src/file-drop.js';
+import type { MxDateRangePicker } from '../src/pickers.js';
 import type { MxInput, MxSwitch } from '../src/form.js';
 import type { MxDatePicker, MxSelect } from '../src/pickers.js';
 
@@ -56,7 +65,8 @@ describe('form-associated controls', () => {
   afterAll(() => { delete proto.attachInternals; });
 
   it('every control declares formAssociated', () => {
-    for (const t of ['mx-input', 'mx-select', 'mx-date-picker', 'mx-switch', 'mx-button'])
+    for (const t of ['mx-input', 'mx-select', 'mx-date-picker', 'mx-switch', 'mx-button', 'mx-checkbox', 'mx-radio-group', 'mx-combobox',
+      'mx-multiselect', 'mx-money-input', 'mx-date-range-picker', 'mx-file-drop'])
       expect((customElements.get(t) as unknown as { formAssociated?: boolean }).formAssociated, t).toBe(true);
   });
 
@@ -173,5 +183,96 @@ describe('form-associated controls', () => {
     } finally {
       proto.attachInternals = function (this: HTMLElement) { return new FakeInternals(this); };
     }
+  });
+
+  it('mx-checkbox: like a checkbox; reset to the checked attribute; a disabled fieldset keeps it', async () => {
+    const { el } = await mount<MxCheckbox>('<mx-checkbox name="agree" value="yes" required></mx-checkbox>');
+    const i = fake(el);
+    expect(i.value).toBeNull();
+    expect(i.flags.valueMissing).toBe(true);
+    el.toggle();
+    await el.updateComplete;
+    expect([i.value, i.state, i.flags]).toEqual(['yes', 'on', {}]);
+    el.formResetCallback();
+    await el.updateComplete;
+    expect(el.checked).toBe(false);
+    el.formDisabledCallback(true);
+    el.toggle();
+    expect(el.checked).toBe(false);
+    el.formStateRestoreCallback('on');
+    expect(el.checked).toBe(true);
+  });
+
+  it('mx-radio-group: the value of a radio it has, required, reset', async () => {
+    const { el } = await mount<MxRadioGroup>('<mx-radio-group name="size" value="m" required><mx-radio value="s"></mx-radio><mx-radio value="m"></mx-radio></mx-radio-group>');
+    const i = fake(el);
+    await el.updateComplete;
+    expect(i.value).toBe('m');
+    el.value = 'xl'; /* not one of the radios: nothing chosen */
+    await el.updateComplete;
+    expect(i.value).toBeNull();
+    expect(i.flags.valueMissing).toBe(true);
+    el.formResetCallback();
+    await el.updateComplete;
+    expect(el.value).toBe('m');
+  });
+
+  it('mx-combobox and mx-multiselect: value / repeated values, required, reset', async () => {
+    const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+    const { el } = await mount<MxCombobox>('<mx-combobox name="pick" value="a" required></mx-combobox>');
+    el.options = opts;
+    await el.updateComplete;
+    const i = fake(el);
+    expect(i.value).toBe('a');
+    el.value = '';
+    await el.updateComplete;
+    expect(i.flags.valueMissing).toBe(true);
+    el.formResetCallback();
+    expect(el.value).toBe('a');
+    const m = (await mount<MxMultiselect>('<mx-multiselect name="tags" required></mx-multiselect>')).el;
+    m.options = opts;
+    m.values = ['a', 'b'];
+    await m.updateComplete;
+    expect((fake(m).value as FormData).getAll('tags')).toEqual(['a', 'b']);
+    m.formResetCallback();
+    await m.updateComplete;
+    expect(fake(m).flags.valueMissing).toBe(true);
+  });
+
+  it('mx-money-input: the decimal string, the currency under currency-name, range validity', async () => {
+    const { el } = await mount<MxMoneyInput>('<mx-money-input name="sum" currency-name="cur" value="12.5" currency="UZS" max="100"></mx-money-input>');
+    const i = fake(el);
+    expect(el.value).toBe('12.50');
+    expect([(i.value as FormData).get('sum'), (i.value as FormData).get('cur')]).toEqual(['12.50', 'UZS']);
+    el.value = '150';
+    await el.updateComplete;
+    expect(i.flags).toEqual({ rangeOverflow: true });
+    expect(i.message).toContain('100');
+    el.formResetCallback();
+    await el.updateComplete;
+    expect(el.value).toBe('12.50');
+    el.formStateRestoreCallback('3.00|EUR');
+    expect([el.value, el.currency]).toEqual(['3.00', 'EUR']);
+  });
+
+  it('mx-date-range-picker: start-name / end-name', async () => {
+    const { el } = await mount<MxDateRangePicker>('<mx-date-range-picker start-name="from" end-name="to"></mx-date-range-picker>');
+    el.startDay = '2026-01-01';
+    el.endDay = '2026-01-31';
+    await el.updateComplete;
+    const v = fake(el).value as FormData;
+    expect([v.get('from'), v.get('to')]).toEqual(['2026-01-01', '2026-01-31']);
+  });
+
+  it('mx-file-drop: files under the name, required, reset', async () => {
+    const { el } = await mount<MxFileDrop>('<mx-file-drop name="f" required multiple></mx-file-drop>');
+    const i = fake(el);
+    expect(i.flags.valueMissing).toBe(true);
+    el.addFiles([new File(['x'], 'a.txt', { type: 'text/plain' })]);
+    await el.updateComplete;
+    expect(((i.value as FormData).get('f') as File).name).toBe('a.txt');
+    el.formResetCallback();
+    await el.updateComplete;
+    expect(el.files).toEqual([]);
   });
 });
