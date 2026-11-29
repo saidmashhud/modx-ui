@@ -1,5 +1,5 @@
 import { css, html, nothing } from 'lit';
-import { base, define, directionOf, inlineStep, kitStrings, MxElement, nextId } from './base.js';
+import { base, define, directionOf, inlineStep, kitStrings, MxElement, validationAnchor, nextId } from './base.js';
 import { FormControl } from './form-control.js';
 import './icons.js';
 
@@ -10,7 +10,7 @@ const choiceCss = css`
     color: var(--mx-text-secondary); line-height: var(--mx-leading-normal); -webkit-tap-highlight-color: transparent; border-radius: var(--mx-radius-sm); }
   .row:focus-visible { box-shadow: none; }
   .row:focus-visible .mark { box-shadow: var(--mx-focus-ring); }
-  .mark { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-block-start: calc((1lh - 16px) / 2);
+  .mark { position: relative; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-block-start: calc((1lh - 16px) / 2);
     border: 1px solid var(--mx-border-strong); background: var(--mx-surface); color: var(--mx-on-accent);
     transition: background-color var(--mx-duration-fast) var(--mx-ease-out), border-color var(--mx-duration-fast) var(--mx-ease-out); }
   .row:hover .mark { border-color: var(--mx-text-faint); }
@@ -96,7 +96,7 @@ export class MxCheckbox extends MxElement {
   protected updated() {
     this.fc.sync({
       value: this.checked ? this.value || 'on' : null, state: this.checked ? 'on' : 'off',
-      missing: this.required && !this.checked, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.row'),
+      missing: this.required && !this.checked, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.mx-vanchor'),
     });
   }
   private get off(): boolean { return this.disabled || this.formDisabled; }
@@ -125,7 +125,7 @@ export class MxCheckbox extends MxElement {
     return html`<span class="row" role="checkbox" tabindex=${this.off ? -1 : 0} aria-checked=${state}
       aria-disabled=${this.off ? 'true' : 'false'} aria-required=${this.required ? 'true' : nothing}
       @click=${() => this.toggle()} @keydown=${this.onKey}>
-      <span class="mark" part="box">${this.indeterminate ? html`<mx-icon name="minus" size="12"></mx-icon>`
+      <span class="mark" part="box">${validationAnchor}${this.indeterminate ? html`<mx-icon name="minus" size="12"></mx-icon>`
         : this.checked ? html`<mx-icon name="check" size="12"></mx-icon>` : nothing}</span><span class="label"><slot></slot></span></span>`;
   }
 }

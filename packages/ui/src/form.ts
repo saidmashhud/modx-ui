@@ -1,5 +1,5 @@
 import { css, html, nothing } from 'lit';
-import { base, define, directionOf, inlineStep, MxElement, nextId, kitStrings } from './base.js';
+import { base, define, directionOf, inlineStep, MxElement, validationAnchor, nextId, kitStrings } from './base.js';
 import { FormControl } from './form-control.js';
 import './icons.js';
 
@@ -475,7 +475,7 @@ export class MxSwitch extends MxElement {
   protected updated() {
     this.fc.sync({
       value: this.checked ? this.value || 'on' : null, state: this.checked ? 'on' : 'off',
-      missing: this.required && !this.checked, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector('button'),
+      missing: this.required && !this.checked, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.mx-vanchor'),
     });
   }
   static styles = [base, css`
@@ -500,7 +500,7 @@ export class MxSwitch extends MxElement {
   render() {
     return html`<button role="switch" aria-checked=${this.checked ? 'true' : 'false'} aria-disabled=${this.disabled || this.formDisabled ? 'true' : 'false'}
       aria-required=${this.required ? 'true' : nothing} @click=${this.toggle}>
-      <span class="track"><span class="thumb"></span></span><slot></slot></button>`;
+      <span class="track">${validationAnchor}<span class="thumb"></span></span><slot></slot></button>`;
   }
 }
 define('mx-switch', MxSwitch);

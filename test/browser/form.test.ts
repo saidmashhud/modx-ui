@@ -4,7 +4,7 @@ import '../../packages/ui/src/index.js';
 import type { MxInput, MxSwitch } from '../../packages/ui/src/form.js';
 import type { MxSelect } from '../../packages/ui/src/pickers.js';
 import type { MxCommandList } from '../../packages/ui/src/overlay.js';
-import { active, expectAccessible, expectSubmitBlocked, mount, settle, shadow, until } from './helpers.js';
+import { active, deepAll, expectAccessible, expectSubmitBlocked, mount, settle, shadow, until } from './helpers.js';
 
 const OPTIONS = [
   { value: 'todo', label: 'Todo' },
@@ -228,5 +228,35 @@ describe('mx-switch', () => {
   it('is accessible', async () => {
     const { root } = await mount(`<mx-switch>Email</mx-switch><mx-switch checked>Push</mx-switch><mx-switch disabled>Off</mx-switch>`);
     await expectAccessible(root);
+  });
+});
+
+describe('a blocked submit', () => {
+  // WebKit on Linux draws the validation bubble inside the anchor's user-agent shadow root, hiding whatever the anchor
+  // contains: anchored to a span or button with content, a control collapsed to nothing and could no longer be clicked.
+  it('leaves every required control drawn at its size', async () => {
+    const controls = [
+      '<mx-checkbox name="a" required>I agree</mx-checkbox>',
+      '<mx-switch name="a" required>On</mx-switch>',
+      '<mx-radio-group name="a" label="P" required><mx-radio value="a">Low</mx-radio><mx-radio value="b">High</mx-radio></mx-radio-group>',
+      '<mx-input name="a" label="Name" required></mx-input>',
+      '<mx-select name="a" label="Pick" required><option value="x">X</option></mx-select>',
+      '<mx-date-picker name="a" label="Day" required></mx-date-picker>',
+      '<mx-date-range-picker start-name="a" end-name="b" label="Days" required></mx-date-range-picker>',
+      '<mx-combobox name="a" label="Find" required></mx-combobox>',
+      '<mx-money-input name="a" label="Sum" required></mx-money-input>',
+      '<mx-file-drop name="a" label="Files" required></mx-file-drop>',
+    ];
+    for (const markup of controls) {
+      const { root } = await mount(`<form>${markup}<button>Go</button></form>`);
+      const form = root.querySelector('form')!;
+      const el = form.firstElementChild as HTMLElement;
+      const box = (e: Element) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
+      const before = [box(el), ...deepAll(el.shadowRoot!).filter((e) => e.matches('button, [role]')).map(box)];
+      expectSubmitBlocked(form);
+      await settle();
+      expect([box(el), ...deepAll(el.shadowRoot!).filter((e) => e.matches('button, [role]')).map(box)], markup).toEqual(before);
+      root.remove();
+    }
   });
 });

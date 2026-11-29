@@ -1,4 +1,4 @@
-import { css, LitElement } from 'lit';
+import { css, html, LitElement } from 'lit';
 
 /** Shared reset + helpers for every mx-* shadow root. */
 export const base = css`
@@ -15,7 +15,15 @@ export const base = css`
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
+  .mx-vanchor { position: absolute; inset: 0; pointer-events: none; }
 `;
+
+/**
+ * An empty box over its (positioned) parent for `setValidity(…, anchor)`. WebKit on Linux (GTK, WPE) draws the validation
+ * bubble inside the anchor's own user-agent shadow root, which from then on hides the anchor's children: a <span> or
+ * <button> with content collapses to nothing and stays that way. An empty anchor has nothing to hide.
+ */
+export const validationAnchor = html`<span class="mx-vanchor" aria-hidden="true"></span>`;
 
 /**
  * The site's reveal, for an app: content arrives with a short rise and fade (`--mx-duration-enter`, ease-out; still

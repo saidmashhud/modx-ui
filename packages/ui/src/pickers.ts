@@ -1,5 +1,5 @@
 import { css, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
-import { base, define, directionOf, inlineStep, kitStrings, MxElement, nextId } from './base.js';
+import { base, define, directionOf, inlineStep, kitStrings, MxElement, validationAnchor, nextId } from './base.js';
 import { FormControl, formDataOf } from './form-control.js';
 import type { CommandItem, MxCommandList, MxPopover } from './overlay.js';
 import './overlay.js';
@@ -12,7 +12,7 @@ const fieldCss = css`
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   label { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
   .trigger {
-    all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--mx-space-2); width: 100%; min-width: 0;
+    all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--mx-space-2); width: 100%; min-width: 0;
     height: var(--mx-control-md); padding-block: 0; padding-inline: var(--mx-space-3) var(--mx-space-2); border: 1px solid var(--mx-border-strong);
     border-radius: var(--mx-radius-md); background: var(--mx-surface); color: var(--mx-text); font-size: var(--mx-field-size); cursor: pointer;
     transition: border-color var(--mx-duration-fast) var(--mx-ease-out), box-shadow var(--mx-duration-fast) var(--mx-ease-out);
@@ -135,7 +135,7 @@ export class MxSelect extends MxElement {
     const sel = this.selected;
     this.fc.sync({
       value: this.multiple ? formDataOf(this.name, sel) : sel[0] ?? '',
-      missing: this.required && !sel.length, message: kitStrings.valueMissing, anchor: this.trigger,
+      missing: this.required && !sel.length, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.mx-vanchor'),
     });
   }
   private get off(): boolean { return this.disabled || this.formDisabled; }
@@ -208,7 +208,7 @@ export class MxSelect extends MxElement {
       <button class="trigger" part="trigger" type="button" aria-haspopup="listbox" aria-expanded=${this.open ? 'true' : 'false'}
         aria-labelledby=${this.label ? `${this.uid}-l ${this.uid}-v` : nothing} aria-label=${this.label ? nothing : this.placeholder || nothing}
         aria-required=${this.required ? 'true' : nothing}
-        ?disabled=${this.off} @click=${() => (this.open ? this.hide() : this.show())} @keydown=${this.onKey}>
+        ?disabled=${this.off} @click=${() => (this.open ? this.hide() : this.show())} @keydown=${this.onKey}>${validationAnchor}
         ${this.icon ? html`<span class="ic"><mx-icon name=${this.icon} size="14"></mx-icon></span>` : nothing}
         <span id="${this.uid}-v" class="vwrap" style="display:contents">${this.display()}</span>
         <span class="ic"><mx-icon name="chevron-down" size="14"></mx-icon></span>
@@ -525,7 +525,7 @@ export class MxDatePicker extends MxElement {
     const missing = this.required && (range ? this.start == null || this.end == null : this.isMonth ? !this.ym : this.ms == null);
     this.fc.sync({
       value: range ? formDataOf(this.name, [msToDay(this.start), msToDay(this.end)]) : this.isMonth ? this.ym : msToDay(this.ms),
-      missing, message: kitStrings.valueMissing, anchor: this.trigger,
+      missing, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.mx-vanchor'),
     });
   }
   private get off(): boolean { return this.disabled || this.formDisabled; }
@@ -769,7 +769,7 @@ export class MxDatePicker extends MxElement {
         aria-labelledby=${this.label ? `${this.uid}-l ${this.uid}-v` : nothing} aria-label=${this.label ? nothing : this.placeholder || pickLabel}
         aria-controls=${this.open ? `${this.uid}-cal` : nothing}
         ?disabled=${this.off} @click=${() => (this.open ? this.hide() : this.show())}
-        @keydown=${(e: KeyboardEvent) => { if (!this.open && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.show(); } }}>
+        @keydown=${(e: KeyboardEvent) => { if (!this.open && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.show(); } }}>${validationAnchor}
         <span class="ic"><mx-icon name="calendar" size="14"></mx-icon></span>
         <span id="${this.uid}-v" style="display:contents">${this.display()}</span>
       </button>
@@ -885,7 +885,7 @@ export class MxDateRangePicker extends MxDatePicker {
     if (fd && this.endName) fd.append(this.endName, msToDay(this.end));
     this.fc.sync({
       value: fd, missing: this.required && (this.start == null || this.end == null), message: kitStrings.valueMissing,
-      anchor: this.renderRoot.querySelector<HTMLElement>('.trigger'),
+      anchor: this.renderRoot.querySelector<HTMLElement>('.mx-vanchor'),
     });
   }
 

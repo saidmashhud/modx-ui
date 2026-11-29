@@ -1,5 +1,5 @@
 import { css, html, nothing } from 'lit';
-import { base, define, kitFormat, kitStrings, MxElement, nextId } from './base.js';
+import { base, define, kitFormat, kitStrings, MxElement, validationAnchor, nextId } from './base.js';
 import { FormControl } from './form-control.js';
 import './icons.js';
 
@@ -113,7 +113,7 @@ export class MxFileDrop extends MxElement {
       value = new FormData();
       if (this.name) for (const f of this.files) value.append(this.name, f, f.name);
     }
-    this.fc.sync({ value, missing: this.required && !this.files.length, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.browse') });
+    this.fc.sync({ value, missing: this.required && !this.files.length, message: kitStrings.valueMissing, anchor: this.renderRoot.querySelector<HTMLElement>('.mx-vanchor') });
   }
   private get off(): boolean { return this.disabled || this.formDisabled; }
 
@@ -178,7 +178,7 @@ export class MxFileDrop extends MxElement {
     :host([disabled]) .zone, .zone.off { opacity: 0.5; cursor: default; pointer-events: none; }
     .glyph { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--mx-radius-lg); border: 1px solid var(--mx-border-strong); color: var(--mx-accent-text); }
     .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-    .browse { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: var(--mx-control-sm); padding: 0 var(--mx-space-3);
+    .browse { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; height: var(--mx-control-sm); padding: 0 var(--mx-space-3);
       border-radius: var(--mx-radius-md); border: 1px solid var(--mx-border-strong); background: var(--mx-surface); color: var(--mx-text);
       font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); cursor: pointer; }
     .browse:hover { background: var(--mx-surface-hover); }
@@ -213,7 +213,7 @@ export class MxFileDrop extends MxElement {
         <span class="line"><span class="drop-text">${kitStrings.dropFiles}</span>
           <button class="browse" type="button" ?disabled=${off} aria-describedby="${this.uid}-h"
             aria-label=${this.label ? `${this.multiple ? kitStrings.browse : kitStrings.browseOne}, ${this.label}` : nothing}
-            @click=${() => this.browse()}>${this.multiple ? kitStrings.browse : kitStrings.browseOne}</button></span>
+            @click=${() => this.browse()}>${validationAnchor}${this.multiple ? kitStrings.browse : kitStrings.browseOne}</button></span>
         <span class="hint" id="${this.uid}-h" hidden><slot @slotchange=${(e: Event) => {
           const slot = e.target as HTMLSlotElement;
           slot.parentElement!.hidden = !slot.assignedNodes({ flatten: true }).some((n) => n.nodeType === 1 || (n.textContent ?? '').trim());
