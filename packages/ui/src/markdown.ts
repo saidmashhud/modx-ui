@@ -3,8 +3,9 @@ import { base, define, MxElement } from './base.js';
 
 /**
  * Safe Markdown → Lit templates. No innerHTML anywhere: every text run is a text node, so user content can't inject markup.
- * Supported: paragraphs, # / ## / ### headings, - * and 1. lists, > quotes, ``` fences, `code`, **bold**, *italic* / _italic_,
- * [label](https://…), bare https:// URLs, mentions `<@usr_id>`, and issue references like `ENG-12`.
+ * Supported: paragraphs, # / ## / ### headings, - * and 1. lists, > quotes, ``` fences, GFM | tables | (with :--: alignment),
+ * `code`, **bold**, *italic* / _italic_, backslash escapes (\\*), [label](https://…), bare https:// URLs, mentions `<@usr_id>`,
+ * and issue references like `ENG-12`.
  */
 
 export interface MarkdownResolvers {
@@ -19,7 +20,29 @@ type Block =
   | { kind: 'h'; level: 1 | 2 | 3; text: string }
   | { kind: 'ul' | 'ol'; items: string[] }
   | { kind: 'quote'; text: string }
-  | { kind: 'code'; text: string };
+  | { kind: 'code'; text: string }
+  | { kind: 'table'; head: string[]; align: Align[]; rows: string[][] };
+
+type Align = 'left' | 'center' | 'right' | null;
+
+/** Split a `| a | b |` row into cells; `\|` stays a literal pipe. */
+export function splitRow(line: string): string[] {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+  const cells: string[] = [];
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\\' && s[i + 1] === '|') { cur += '|'; i++; continue; }
+    if (s[i] === '|') { cells.push(cur.trim()); cur = ''; continue; }
+    cur += s[i];
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+const isRow = (line: string | undefined) => !!line && /^\s*\|.*\|\s*$/.test(line);
+const DELIM = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
 
 export function parseBlocks(src: string): Block[] {
   const lines = src.replace(/\r\n?/g, '\n').split('\n');
@@ -36,6 +59,22 @@ export function parseBlocks(src: string): Block[] {
       const body: string[] = [];
       for (i++; i < lines.length && !/^```/.test(lines[i]!); i++) body.push(lines[i]!);
       out.push({ kind: 'code', text: body.join('\n') });
+      continue;
+    }
+    if (isRow(line) && lines[i + 1] !== undefined && DELIM.test(lines[i + 1]!)) {
+      flush();
+      const head = splitRow(line);
+      const align = splitRow(lines[i + 1]!).map((c): Align => {
+        const l = c.startsWith(':'), r = c.endsWith(':');
+        return l && r ? 'center' : r ? 'right' : l ? 'left' : null;
+      });
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && isRow(lines[i]); i++) {
+        const cells = splitRow(lines[i]!);
+        rows.push(head.map((_, k) => cells[k] ?? ''));
+      }
+      i--;
+      out.push({ kind: 'table', head, align, rows });
       continue;
     }
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
@@ -64,7 +103,7 @@ export function parseBlocks(src: string): Block[] {
   return out;
 }
 
-const INLINE = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*|\b_[^_\n]+_\b)|(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))|(<@[a-z]+_[A-Za-z0-9]+>)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|(\b[A-Z]{2,5}-\d+\b)/g;
+const INLINE = /(\\[\\`*_{}\[\]()#+\-.!|>~])|(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*|\b_[^_\n]+_\b)|(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))|(<@[a-z]+_[A-Za-z0-9]+>)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|(\b[A-Z]{2,5}-\d+\b)/g;
 
 export function renderInline(text: string, r: MarkdownResolvers): (TemplateResult | string)[] {
   const out: (TemplateResult | string)[] = [];
@@ -73,18 +112,19 @@ export function renderInline(text: string, r: MarkdownResolvers): (TemplateResul
     const idx = m.index!;
     if (idx > last) out.push(text.slice(last, idx));
     const t = m[0];
-    if (m[1]) out.push(html`<code>${t.slice(1, -1)}</code>`);
-    else if (m[2]) out.push(html`<strong>${renderInline(t.slice(2, -2), r)}</strong>`);
-    else if (m[3]) out.push(html`<em>${renderInline(t.slice(1, -1), r)}</em>`);
-    else if (m[4]) {
+    if (m[1]) out.push(t.slice(1));
+    else if (m[2]) out.push(html`<code>${t.slice(1, -1)}</code>`);
+    else if (m[3]) out.push(html`<strong>${renderInline(t.slice(2, -2), r)}</strong>`);
+    else if (m[4]) out.push(html`<em>${renderInline(t.slice(1, -1), r)}</em>`);
+    else if (m[5]) {
       const [, label, href] = /^\[([^\]]+)\]\((.+)\)$/.exec(t)!;
       out.push(html`<a href=${href!} target="_blank" rel="noopener noreferrer">${label}</a>`);
-    } else if (m[5]) {
+    } else if (m[6]) {
       const id = t.slice(2, -1);
       const name = r.mention?.(id);
       out.push(name ? html`<a class="mention" href="#" data-user=${id} @click=${(e: Event) => e.preventDefault()}>@${name}</a>` : t);
-    } else if (m[6]) out.push(html`<a href=${t} target="_blank" rel="noopener noreferrer">${t}</a>`);
-    else if (m[7]) {
+    } else if (m[7]) out.push(html`<a href=${t} target="_blank" rel="noopener noreferrer">${t}</a>`);
+    else if (m[8]) {
       const issue = r.issue?.(t);
       out.push(issue ? html`<a class="ref" href="/issue/${t}" data-issue=${t} title=${issue.title}>${t}</a>` : t);
     }
@@ -94,6 +134,13 @@ export function renderInline(text: string, r: MarkdownResolvers): (TemplateResul
   // Preserve single line breaks inside paragraphs.
   return out.flatMap((part): (TemplateResult | string)[] =>
     typeof part === 'string' ? part.split('\n').flatMap((s, i): (TemplateResult | string)[] => (i ? [html`<br />`, s] : [s])) : [part]);
+}
+
+/** Explicit alignment wins; otherwise numbers (12 000, 39,9, 55,8%, —) line up on the right. */
+const NUMERIC = /^(\*\*)?[−\-+~≈$]?\s?[\d\s.,]+\s?(%|тыс\.?|млн|k)?(\*\*)?$|^[—–-]$/;
+function cellClass(a: Align, text: string): string {
+  if (a) return `a-${a}`;
+  return NUMERIC.test(text.trim()) && text.trim() ? 'num' : '';
 }
 
 /**
@@ -137,6 +184,15 @@ export class MxMarkdown extends MxElement {
     a.mention, a.ref { padding: 0 4px; border-radius: var(--mx-radius-sm); background: color-mix(in srgb, var(--mx-accent) 16%, transparent); font-weight: var(--mx-weight-medium); }
     a.ref { font-variant-numeric: tabular-nums; }
     .empty { color: var(--mx-text-muted); }
+    .table { margin: 0 0 0.9em; overflow-x: auto; border: 1px solid var(--mx-border); border-radius: var(--mx-radius-md); }
+    .table:focus-visible { outline: none; box-shadow: var(--mx-focus-ring); }
+    table { border-collapse: collapse; width: 100%; font-size: var(--mx-text-sm); font-variant-numeric: tabular-nums; }
+    th, td { padding: var(--mx-space-2) var(--mx-space-3); text-align: start; vertical-align: top; border-bottom: 1px solid var(--mx-border); }
+    th { font-weight: var(--mx-weight-semibold); color: var(--mx-text-muted); background: var(--mx-bg-sunken); white-space: nowrap; }
+    td { color: var(--mx-text-secondary); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .num, .a-right { text-align: end; white-space: nowrap; }
+    .a-center { text-align: center; }
   `];
 
   private onClick(e: MouseEvent) {
@@ -161,6 +217,10 @@ export class MxMarkdown extends MxElement {
         case 'ol': return html`<ol>${b.items.map((i) => html`<li>${renderInline(i, r)}</li>`)}</ol>`;
         case 'quote': return html`<blockquote>${renderInline(b.text, r)}</blockquote>`;
         case 'code': return html`<pre><code>${b.text}</code></pre>`;
+        case 'table': return html`<div class="table" role="region" tabindex="0"><table>
+          <thead><tr>${b.head.map((c, k) => html`<th class=${cellClass(b.align[k], c)}>${renderInline(c, r)}</th>`)}</tr></thead>
+          <tbody>${b.rows.map((row) => html`<tr>${row.map((c, k) => html`<td class=${cellClass(b.align[k], c)}>${renderInline(c, r)}</td>`)}</tr>`)}</tbody>
+        </table></div>`;
       }
     })}</div>`;
   }

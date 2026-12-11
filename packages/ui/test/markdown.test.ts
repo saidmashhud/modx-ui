@@ -51,3 +51,20 @@ describe('markdown', () => {
     expect(el.querySelectorAll('br')).toHaveLength(1);
   });
 });
+
+describe('tables', () => {
+  it('parses a GFM table with alignment and ragged rows', async () => {
+    const { parseBlocks } = await import('../src/markdown.js');
+    const b = parseBlocks('До\n\n| Месяц | Выручка |\n|---|---:|\n| Июн | 39,9 |\n| Июл |\n\nПосле');
+    expect(b.map((x) => x.kind)).toEqual(['p', 'table', 'p']);
+    const t = b[1] as { head: string[]; align: unknown[]; rows: string[][] };
+    expect(t.head).toEqual(['Месяц', 'Выручка']);
+    expect(t.align).toEqual([null, 'right']);
+    expect(t.rows).toEqual([['Июн', '39,9'], ['Июл', '']]);
+  });
+  it('keeps escaped pipes inside cells and ignores lone pipe lines', async () => {
+    const { parseBlocks, splitRow } = await import('../src/markdown.js');
+    expect(splitRow('| a \\| b | c |')).toEqual(['a | b', 'c']);
+    expect(parseBlocks('| not a table |').map((x) => x.kind)).toEqual(['p']);
+  });
+});
