@@ -239,11 +239,36 @@ export class MxTextarea extends MxElement {
 
   private grow(ta: HTMLTextAreaElement) {
     ta.style.height = 'auto';
-    ta.style.height = `${ta.scrollHeight}px`;
+    // a field in a closed dialog has no layout: it measures 0 and must not be pinned to that
+    if (ta.scrollHeight) ta.style.height = `${ta.scrollHeight}px`;
+  }
+
+  /** Grow again when the width changes, which includes "was hidden, is shown now". */
+  private sized?: ResizeObserver;
+  private width = 0;
+  private watchWidth() {
+    const ta = this.ta;
+    if (!ta || typeof ResizeObserver === 'undefined') return;
+    this.sized ??= new ResizeObserver(([e]) => {
+      const w = e!.contentRect.width;
+      if (w !== this.width) { this.width = w; this.grow(e!.target as HTMLTextAreaElement); }
+    });
+    this.sized.observe(ta);
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.watchWidth(); // moved in the document: observe again (the first time there is no textarea yet)
+  }
+
+  disconnectedCallback() {
+    this.sized?.disconnect();
+    super.disconnectedCallback();
   }
 
   firstUpdated() {
     if (this.autofocus && autofocusAllowed()) requestAnimationFrame(() => this.ta?.focus());
+    this.watchWidth();
   }
 
   updated() {

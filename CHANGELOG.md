@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `mx-markdown`: GFM tables (`| a | b |` with `:--:` alignment; columns of numbers are right-aligned without it, wide
+  tables scroll inside their own box) and backslash escapes (`\*`). `splitRow()` is exported from `markdown`.
+- **Fix:** `mx-textarea` rendered while hidden (in a closed dialog, say) was pinned to height 0 and showed no text once
+  opened. It now grows again whenever its width changes.
+- Docs: the packages are not on npm yet, so the install steps build and install tarballs from the repository. The site is
+  published on every push to `main`.
+
 ## 0.4.1 — 2026-11-29
 
 - **Fix (WebKit on Linux — GTK, WPE):** a blocked submit no longer makes controls vanish. These browsers draw the

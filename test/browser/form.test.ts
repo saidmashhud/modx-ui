@@ -76,6 +76,24 @@ describe('mx-input', () => {
 });
 
 describe('mx-textarea', () => {
+  it('rendered while hidden, grows to its text when shown, also after a move', async () => {
+    const { root, el } = await mount<HTMLElement & { value: string }>('<mx-textarea label="Notes"></mx-textarea>', { style: 'display: none; width: 240px' });
+    el.value = Array.from({ length: 12 }, (_, i) => `line ${i}`).join('\n');
+    await settle(root);
+    const ta = shadow<HTMLTextAreaElement>(el, 'textarea');
+    const fits = () => ta.clientHeight > 100 && ta.scrollHeight <= ta.clientHeight;
+    root.style.display = 'block';
+    await until(fits);
+    const other = document.createElement('div');
+    other.style.cssText = 'display: none; width: 120px';
+    document.body.append(other);
+    other.append(el);
+    el.value += '\n' + 'a long line that wraps in the narrow box '.repeat(4);
+    await settle(other);
+    other.style.display = 'block';
+    await until(fits);
+  });
+
   it('suggests mentions and inserts the token with the keyboard', async () => {
     const { el } = await mount<HTMLElement & { mentions: unknown; value: string }>('<mx-textarea label="Comment"></mx-textarea>');
     el.mentions = [{ id: 'u1', label: 'Ada Lovelace' }, { id: 'u2', label: 'Alan Turing' }];
