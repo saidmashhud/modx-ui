@@ -18,12 +18,20 @@ copy is consumed by a bundler (Vite, esbuild, Rollup) with no build step. No dec
 `npm run build` turns each package into a publishable one in `packages/<name>/dist`: ES2022 JavaScript, `.d.ts`,
 source maps, LICENSE, README, and a manifest whose `exports` carry `types`. `lit` is a peer dependency of
 `@saidmashhud/modx-ui`; `sideEffects` lists the files that register elements (and `*.css`). Publish the built directory
-(`npm publish packages/ui/dist`); the source directories refuse to publish.
+(`npm publish packages/ui/dist`); the source directories refuse to publish. The packages are not on npm yet: to install
+them in an app, pack the built directories and install the files.
 
-**Docs:** a static site built from this repo — getting started, theming, i18n and RTL, forms, the store / SyncEngine
-guide, and a page per component with live examples and API tables generated from `custom-elements.json`.
-`npm run docs:dev` (http://localhost:5180) or `npm run docs:build` → `site/dist` (relative URLs; a manual-only GitHub
-Pages workflow can publish it).
+```sh
+npm ci && npm run build
+npm pack ./packages/ui/dist ./packages/tokens/dist ./packages/store/dist
+# in the app:
+npm install ../modx-ui/saidmashhud-modx-*.tgz lit
+```
+
+**Docs:** <https://saidmashhud.github.io/modx-ui/>, a static site built from this repo — getting started, theming, i18n
+and RTL, forms, the store / SyncEngine guide, and a page per component with live examples and API tables generated from `custom-elements.json`.
+`npm run docs:dev` (http://localhost:5180) or `npm run docs:build` → `site/dist` (relative URLs; a GitHub Pages
+workflow publishes it on every push to `main`).
 
 **Browser support:** current Chromium, Firefox and Safari (Chrome 125+, Firefox 125+, Safari 17.4+): the kit uses the
 Popover API, `<dialog>`, `:dir()`, `color-mix()`, logical properties and ElementInternals. Every component is tested

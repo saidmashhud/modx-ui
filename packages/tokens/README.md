@@ -14,4 +14,7 @@ import { applyTheme, trackViewport } from '@saidmashhud/modx-tokens';
 applyTheme('light');
 ```
 
-Full docs: https://github.com/saidmashhud/modx-ui — MIT.
+Not on npm yet: build and pack it from the repository, see
+[Getting started](https://saidmashhud.github.io/modx-ui/start.html).
+
+Full docs: https://saidmashhud.github.io/modx-ui/ — source: https://github.com/saidmashhud/modx-ui — MIT.

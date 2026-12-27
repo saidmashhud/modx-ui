@@ -16,4 +16,8 @@ import '@saidmashhud/modx-ui'; // registers every mx-* element
 ```
 
 `lit` is a peer dependency. Strings (and the date locale) are set once with `setKitStrings()`.
-Full docs: https://github.com/saidmashhud/modx-ui — MIT.
+
+Not on npm yet: build and pack it from the repository, see
+[Getting started](https://saidmashhud.github.io/modx-ui/start.html).
+
+Full docs: https://saidmashhud.github.io/modx-ui/ — source: https://github.com/saidmashhud/modx-ui — MIT.

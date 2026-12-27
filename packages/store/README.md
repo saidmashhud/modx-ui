@@ -13,4 +13,7 @@ npm i @saidmashhud/modx-store
 import { createHttpTransport, localStorageSync, SyncEngine } from '@saidmashhud/modx-store';
 ```
 
-Full docs: https://github.com/saidmashhud/modx-ui — MIT.
+Not on npm yet: build and pack it from the repository, see
+[Getting started](https://saidmashhud.github.io/modx-ui/start.html).
+
+Full docs: https://saidmashhud.github.io/modx-ui/ — source: https://github.com/saidmashhud/modx-ui — MIT.

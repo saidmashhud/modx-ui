@@ -11,14 +11,17 @@
       <article class="prose">
         <p class="eyebrow">Guide</p>
         <h1>Getting started</h1>
-        <p class="lead">Install from npm, or vendor the repository. Load the tokens once, register the elements, and use them as HTML.</p>
+        <p class="lead">Install a build of the repository, or vendor its source. Load the tokens once, register the elements, and use them as HTML.</p>
 
         <ol class="steps">
           <li>
             <h3>Install</h3>
-            <p>From npm. <code>lit</code> is a peer dependency of the UI package; the store needs <code>rxjs</code>.</p>
-            <pre><code>npm install @saidmashhud/modx-ui @saidmashhud/modx-tokens lit
-npm install @saidmashhud/modx-store rxjs      # optional: state and sync</code></pre>
+            <p>The packages are not on npm yet. Build them and pack them into <code>.tgz</code> files:</p>
+            <pre><code>git clone https://github.com/saidmashhud/modx-ui
+cd modx-ui &amp;&amp; npm ci &amp;&amp; npm run build
+npm pack ./packages/ui/dist ./packages/tokens/dist ./packages/store/dist</code></pre>
+            <p>Then install the files in your app. <code>lit</code> is a peer dependency of the UI package; the store is optional.</p>
+            <pre><code>npm install ../modx-ui/saidmashhud-modx-*.tgz lit</code></pre>
             <p>Or vendor it: the source packages point at their TypeScript (<code>main: src/index.ts</code>), so a copy of
               <code>packages/ui</code>, <code>packages/tokens</code> and <code>packages/store</code> in your workspace builds with any
               bundler (Vite, esbuild, Rollup) and no build step of its own. No decorators: any TypeScript setting works.</p>
