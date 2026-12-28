@@ -174,6 +174,8 @@ describe('names and states set on the host reach the control', () => {
 });
 
 describe('focus is visible', () => {
+  /** Focus as the keyboard gives it: Firefox shows no ring for a plain script focus. */
+  const tabTo = (el: HTMLElement) => el.focus({ focusVisible: true } as FocusOptions);
   /** What the ring may be drawn on: the element, or the box around it (fields, the switch's track). */
   const ringed = (el: HTMLElement) => {
     const around = [el, ...el.querySelectorAll<HTMLElement>('.track, .mark'), el.closest<HTMLElement>('.control')].filter((x): x is HTMLElement => !!x);
@@ -189,10 +191,10 @@ describe('focus is visible', () => {
     it(name, async () => {
       const { root } = await mount(`<input id="before">${m}`);
       root.querySelector<HTMLElement>('#before')!.focus();
-      await press('a'); /* the keyboard is in use: script focus is :focus-visible */
+      await press('a'); /* the keyboard is in use */
       const targets = deepAll(root).filter((e): e is HTMLElement => e.id !== 'before' && e instanceof HTMLElement && e.matches('button, input, textarea, select, a[href]') && e.tabIndex >= 0 && box(e).width > 0);
       for (const t of targets) {
-        t.focus();
+        tabTo(t);
         await tick(120);
         expect(ringed(t).length, `no focus ring on ${t.outerHTML.slice(0, 90)}`).toBeGreaterThan(0);
       }
@@ -201,11 +203,11 @@ describe('focus is visible', () => {
 
   it('every button of the calendar, the month arrows too', async () => {
     const { el } = await mount('<mx-date-picker label="Due"></mx-date-picker>');
-    shadow(el, '.trigger').focus();
+    tabTo(shadow(el, '.trigger'));
     await press('{Enter}');
     await until(() => active()?.classList.contains('d'));
     for (const b of el.shadowRoot!.querySelectorAll<HTMLElement>('.nav, .link, .d[tabindex="0"]')) {
-      b.focus();
+      tabTo(b);
       expect(getComputedStyle(b).boxShadow, b.className).not.toBe('none');
       expect(getComputedStyle(b).outlineStyle, b.className).toBe('solid'); /* transparent: forced colors paint it */
     }
@@ -214,7 +216,7 @@ describe('focus is visible', () => {
   it('mx-switch: one ring, on the track', async () => {
     const { el } = await mount('<mx-switch>Notify</mx-switch>');
     await press('{Tab}');
-    shadow(el, 'button').focus();
+    tabTo(shadow(el, 'button'));
     await tick(50);
     expect(getComputedStyle(shadow(el, 'button')).boxShadow).toBe('none');
     expect(getComputedStyle(shadow(el, '.track')).boxShadow).not.toBe('none');
