@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-28
+
+Overlays, focus and accessible names.
+
+- **Fix:** the list of `mx-select` is at least as wide as its field. A field wider than 360px had its list cut off, with
+  the tick of the chosen option outside. `mx-popover` takes the width as `--mx-popover-min-width`.
+- **Fix:** `mx-dialog` / `mx-drawer` without anything in the `footer` slot no longer show an empty bar.
+- **Fix:** a picker opened from another picker (Filter → Status) keeps the focus, and closing an overlay no longer takes
+  it from a field the person has moved to. New in `base`: `mayReturnFocus()`, `deepActive()`.
+- **Fix:** toasts have a gap between them.
+- **Fix:** every control shows where the focus is, the month arrows of the calendar included; `mx-switch` draws one ring,
+  on the track. In forced colors (Windows high contrast) the ring is an outline, so it no longer disappears.
+- `aria-label` on the host reaches the control inside `mx-button`, `mx-input`, `mx-textarea`, `mx-select`,
+  `mx-date-picker` (these two: with the chosen value) and `mx-switch`; `mx-button` also passes on `aria-expanded`,
+  `aria-haspopup` and `aria-pressed`.
+- `openPicker`: a digit picks the option whose `shortcut` it is while the search is empty (`quickKeys: false` turns it
+  off). `mx-command-list` by itself only shows shortcuts, unless `quick-keys` is set.
+- Touch screens: opening a list no longer raises the on-screen keyboard; it comes with a tap on the search box.
+- `mx-markdown`: the language of a fenced block with `resolvers.fence`, `[[Page]]` / `[[Page|label]]` links with
+  `resolvers.page` and the `mx-page-link` event, `---`, headings to `######` (shown as the third level), task lists,
+  `~~strikethrough~~`, `> [!note]` callouts, images from `https://` and `/api/`.
 - `mx-markdown`: GFM tables (`| a | b |` with `:--:` alignment; columns of numbers are right-aligned without it, wide
   tables scroll inside their own box) and backslash escapes (`\*`). `splitRow()` is exported from `markdown`.
 - **Fix:** `mx-textarea` rendered while hidden (in a closed dialog, say) was pinned to height 0 and showed no text once

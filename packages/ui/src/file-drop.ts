@@ -178,7 +178,7 @@ export class MxFileDrop extends MxElement {
     :host([disabled]) .zone, .zone.off { opacity: 0.5; cursor: default; pointer-events: none; }
     .glyph { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--mx-radius-lg); border: 1px solid var(--mx-border-strong); color: var(--mx-accent-text); }
     .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-    .browse { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; height: var(--mx-control-sm); padding: 0 var(--mx-space-3);
+    .browse { box-sizing: border-box; position: relative; display: inline-flex; align-items: center; height: var(--mx-control-sm); padding: 0 var(--mx-space-3);
       border-radius: var(--mx-radius-md); border: 1px solid var(--mx-border-strong); background: var(--mx-surface); color: var(--mx-text);
       font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); cursor: pointer; }
     .browse:hover { background: var(--mx-surface-hover); }
@@ -192,7 +192,7 @@ export class MxFileDrop extends MxElement {
     li:hover { background: var(--mx-surface-hover); }
     .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mx-text); }
     .size { flex: none; color: var(--mx-text-muted); font-size: var(--mx-text-sm); font-variant-numeric: tabular-nums; }
-    .rm { all: unset; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
+    .rm { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
     .rm:hover { background: var(--mx-surface-active); color: var(--mx-text); }
     .rm:focus-visible { box-shadow: var(--mx-focus-ring); }
     @media (pointer: coarse) { .rm { width: 44px; height: 44px; } }

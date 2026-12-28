@@ -198,7 +198,7 @@ export class MxAlert extends MxElement {
     .msg { color: var(--mx-text-secondary); }
     .actions { display: flex; flex-wrap: wrap; gap: var(--mx-space-2); margin-block-start: var(--mx-space-2); }
     .actions:not(.has) { display: none; }
-    .x { all: unset; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-block: -2px; border-radius: var(--mx-radius-md);
+    .x { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-block: -2px; border-radius: var(--mx-radius-md);
       color: var(--mx-text-muted); cursor: pointer; }
     .x:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .x:focus-visible { box-shadow: var(--mx-focus-ring); }

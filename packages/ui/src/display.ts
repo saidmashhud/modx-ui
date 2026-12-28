@@ -195,7 +195,7 @@ export class MxChip extends MxElement {
     :host([interactive]:hover) { background: var(--mx-surface-hover); color: var(--mx-text); }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
     .label { overflow: hidden; text-overflow: ellipsis; }
-    button { all: unset; display: inline-flex; cursor: pointer; color: var(--mx-text-faint); margin-inline-end: -3px; border-radius: 50%; }
+    button { display: inline-flex; cursor: pointer; color: var(--mx-text-faint); margin-inline-end: -3px; border-radius: 50%; }
     button:hover { color: var(--mx-text); }
     button:focus-visible { box-shadow: var(--mx-focus-ring); }
   `];

@@ -9,8 +9,15 @@ export const base = css`
   }
   *, *::before, *::after { box-sizing: inherit; }
   [hidden] { display: none !important; }
+  /* Buttons start bare. :where() keeps this at zero specificity, so a component's own rule never has to undo it, and
+     (unlike an 'all: unset' in that rule) it cannot take the focus ring below away. */
+  :where(button) {
+    appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+    letter-spacing: inherit; text-transform: inherit; text-align: inherit;
+  }
   button { font: inherit; color: inherit; }
-  :focus-visible { outline: none; box-shadow: var(--mx-focus-ring); }
+  /* The transparent outline is invisible until forced colors (Windows high contrast) drop box-shadows and paint it. */
+  :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -69,6 +76,32 @@ export abstract class MxElement extends LitElement {
     return this.dispatchEvent(new CustomEvent<T>(name, { detail, bubbles: true, composed: true, cancelable: opts.cancelable }));
   }
 }
+
+/** The focused element, looking into shadow roots. */
+export function deepActive(): HTMLElement | null {
+  let a = document.activeElement as HTMLElement | null;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement as HTMLElement;
+  return a;
+}
+
+/**
+ * Whether an overlay that closes may give focus back to its trigger: only while focus is nowhere (<body>) or still
+ * inside `container`. Focus that has moved on — another menu opened from this one, a field the person clicked — stays.
+ */
+export function mayReturnFocus(container: Node): boolean {
+  const now = deepActive();
+  if (!now || now === document.body) return true;
+  for (let n: Node | null = now; n; n = n.parentNode ?? (n as ShadowRoot).host ?? null) if (n === container) return true;
+  return false;
+}
+
+/**
+ * Touch-only devices skip `autofocus`. On iOS a script focus outside a tap marks the field focused without
+ * attaching the keyboard, and tapping an already-focused field does not attach it either: the field looks
+ * active but swallows typing. The user taps the field they want instead.
+ */
+export const autofocusAllowed = (): boolean =>
+  typeof matchMedia === 'undefined' || !matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 export function define(tag: string, ctor: CustomElementConstructor): void {
   if (!customElements.get(tag)) customElements.define(tag, ctor);

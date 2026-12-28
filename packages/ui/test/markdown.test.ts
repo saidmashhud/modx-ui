@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { html, render } from 'lit';
-import { parseBlocks, renderInline, type MarkdownResolvers } from '../src/markdown.js';
+import { parseBlocks, renderInline, splitRow, type MarkdownResolvers } from '../src/markdown.js';
 
 const r: MarkdownResolvers = {
   mention: (id) => (id === 'usr_ada' ? 'Ada Lovelace' : null),
@@ -20,6 +20,35 @@ describe('markdown', () => {
     expect(b.map((x) => x.kind)).toEqual(['h', 'p', 'ul', 'ol', 'quote', 'code']);
     expect(b[1]).toEqual({ kind: 'p', text: 'Para one\nline two' });
     expect(b[2]).toEqual({ kind: 'ul', items: ['a', 'b'] });
+  });
+
+  it('renders only same-origin api or https images', () => {
+    const el = inline('![план](/api/w/x/drive/files/f1/content) ![x](javascript:alert(1)) ![y](http://a/b.png)');
+    expect([...el.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['/api/w/x/drive/files/f1/content']);
+  });
+
+  it('parses rules, deep headings and callouts', () => {
+    const b = parseBlocks('a\n\n---\n#### Deep\n> [!important] Title\n> body\n- [x] done');
+    expect(b.map((x) => x.kind)).toEqual(['p', 'hr', 'h', 'quote', 'ul']);
+    expect(b[2]).toEqual({ kind: 'h', level: 3, text: 'Deep' });
+  });
+
+  it('keeps [[page|label]] whole inside a table cell', () => {
+    expect(splitRow('| [[Corner Shop|Shop]], [[A|b]] | 33% |')).toEqual(['[[Corner Shop|Shop]], [[A|b]]', '33%']);
+  });
+
+  it('renders [[page]] links', () => {
+    const el = document.createElement('div');
+    const rr: MarkdownResolvers = { page: (x) => (x.toLowerCase() === 'book club' ? { id: 'doc_1' } : null) };
+    render(html`${renderInline('see [[Book Club]], [[Nope|other]] and [[]]', rr)}`, el);
+    const a = el.querySelectorAll('a');
+    expect([...a].map((x) => [x.className, x.dataset.page, x.dataset.pageTitle, x.textContent])).toEqual([['wiki', 'doc_1', 'Book Club', 'Book Club'], ['wiki missing', '', 'Nope', 'other']]);
+    expect(inline('[[Book Club]]').textContent).toBe('Book Club');
+  });
+
+  it('keeps the fence language', () => {
+    const b = parseBlocks('```Mermaid extra\ngraph TD\nA-->B\n```\n```\nplain\n```');
+    expect(b).toEqual([{ kind: 'code', text: 'graph TD\nA-->B', lang: 'mermaid' }, { kind: 'code', text: 'plain', lang: '' }]);
   });
 
   it('never turns user text into markup', () => {

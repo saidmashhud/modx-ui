@@ -50,7 +50,7 @@ export class MxNavItem extends MxElement {
     }
     a:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     :host([active]) a { background: var(--mx-surface-active); color: var(--mx-text); }
-    a:focus-visible { outline: none; box-shadow: var(--mx-focus-ring); }
+    a:focus-visible { box-shadow: var(--mx-focus-ring); }
     /* Touch: roomier rows (a drawer is tapped, not pointed at). */
     @media (pointer: coarse) { a { height: 40px; -webkit-tap-highlight-color: transparent; } }
     .swatch { width: 14px; height: 14px; border-radius: var(--mx-radius-sm); display: inline-grid; place-items: center;
@@ -108,7 +108,7 @@ export class MxBreadcrumbs extends MxElement {
   static styles = [base, css`
     :host { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 0 1 auto; }
     :host([hidden]) { display: none; }
-    .back { all: unset; flex: none; display: grid; place-items: center; width: var(--mx-control-sm, 28px); height: var(--mx-control-sm, 28px);
+    .back { flex: none; display: grid; place-items: center; width: var(--mx-control-sm, 28px); height: var(--mx-control-sm, 28px);
       border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
     .back:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .back:focus-visible { box-shadow: var(--mx-focus-ring); }

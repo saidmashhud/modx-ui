@@ -8,8 +8,8 @@ const choiceCss = css`
   :host { display: inline-flex; width: fit-content; max-width: 100%; vertical-align: middle; }
   .row { display: inline-flex; align-items: flex-start; gap: var(--mx-space-2); cursor: pointer; font-size: var(--mx-text-md);
     color: var(--mx-text-secondary); line-height: var(--mx-leading-normal); -webkit-tap-highlight-color: transparent; border-radius: var(--mx-radius-sm); }
-  .row:focus-visible { box-shadow: none; }
-  .row:focus-visible .mark { box-shadow: var(--mx-focus-ring); }
+  .row:focus-visible { outline: none; box-shadow: none; }
+  .row:focus-visible .mark { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
   .mark { position: relative; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-block-start: calc((1lh - 16px) / 2);
     border: 1px solid var(--mx-border-strong); background: var(--mx-surface); color: var(--mx-on-accent);
     transition: background-color var(--mx-duration-fast) var(--mx-ease-out), border-color var(--mx-duration-fast) var(--mx-ease-out); }

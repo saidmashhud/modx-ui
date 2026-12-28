@@ -1,5 +1,5 @@
 import { css, html, nothing } from 'lit';
-import { base, define, directionOf, inlineStep, MxElement, validationAnchor, nextId, kitStrings } from './base.js';
+import { autofocusAllowed, base, define, directionOf, inlineStep, MxElement, validationAnchor, nextId, kitStrings } from './base.js';
 import { FormControl } from './form-control.js';
 import './icons.js';
 
@@ -28,13 +28,7 @@ const fieldStyles = css`
 `;
 
 /* ───────────── mx-input ───────────── */
-/**
- * Touch-only devices skip `autofocus`. On iOS a script focus outside a tap marks the field focused without
- * attaching the keyboard, and tapping an already-focused field does not attach it either: the field looks
- * active but swallows typing. The user taps the field they want instead.
- */
-export const autofocusAllowed = (): boolean =>
-  typeof matchMedia === 'undefined' || !matchMedia('(hover: none) and (pointer: coarse)').matches;
+export { autofocusAllowed };
 
 /**
  * Text field. Form-associated: inside a <form> it submits `value` under `name`, blocks submission while `required`
@@ -64,7 +58,10 @@ export class MxInput extends MxElement {
     autofocus: { type: Boolean },
     autocomplete: { type: String },
     inputmode: { type: String },
+    hostLabel: { type: String, attribute: 'aria-label' },
   };
+  /** The host's `aria-label`, passed on to the native input. */
+  declare hostLabel: string | null;
   /** Native autocomplete (default off). */
   declare autocomplete: string;
   /** Virtual keyboard hint (`decimal`, `numeric`, `email`…), forwarded to the native input. */
@@ -147,7 +144,7 @@ export class MxInput extends MxElement {
       <div class="control" part="control">
         ${this.icon ? html`<mx-icon name=${this.icon}></mx-icon>` : nothing}
         <input id=${this.inputId} part="input" .value=${this.value} type=${this.type} placeholder=${this.placeholder} autocomplete=${this.autocomplete} inputmode=${this.inputmode || nothing}
-          ?required=${this.required} ?disabled=${this.disabled || this.formDisabled} aria-invalid=${this.error ? 'true' : 'false'} aria-label=${this.label || this.placeholder || nothing}
+          ?required=${this.required} ?disabled=${this.disabled || this.formDisabled} aria-invalid=${this.error ? 'true' : 'false'} aria-label=${this.label || this.hostLabel || this.placeholder || nothing}
           @input=${(e: Event) => { this.value = (e.target as HTMLInputElement).value; this.emit('mx-input', this.value); }}
           @change=${() => this.emit('mx-change', this.value)} />
         <slot name="end"></slot>
@@ -183,7 +180,10 @@ export class MxTextarea extends MxElement {
     mentions: { attribute: false },
     readonly: { type: Boolean, reflect: true },
     suggest: { state: true },
+    hostLabel: { type: String, attribute: 'aria-label' },
   };
+  /** The host's `aria-label`, passed on to the native textarea. */
+  declare hostLabel: string | null;
   /** The text. */
   declare value: string;
   /** Shown but not editable (e.g. view-only access). */
@@ -327,7 +327,7 @@ export class MxTextarea extends MxElement {
       ${this.label ? html`<label for=${this.inputId}>${this.label}</label>` : nothing}
       <div class="control" part="control">
         <textarea id=${this.inputId} part="textarea" ?readonly=${this.readonly} rows=${this.minRows} .value=${this.value} placeholder=${this.placeholder}
-          aria-label=${this.label || this.placeholder || nothing}
+          aria-label=${this.label || this.hostLabel || this.placeholder || nothing}
           aria-autocomplete=${this.mentions ? 'list' : nothing}
           aria-controls=${open ? this.listId : nothing} aria-activedescendant=${open ? `${this.listId}-${this.suggest!.active}` : nothing}
           @keydown=${this.onKey}
@@ -384,7 +384,7 @@ export class MxSegmented extends MxElement {
     /* collapse: icon-only options on phones (label stays the accessible name) */
     @media (max-width: 720px) { :host([collapse]) .lbl { display: none; } }
     button {
-      all: unset; display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--mx-space-2); box-sizing: border-box;
+      display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--mx-space-2); box-sizing: border-box;
       border-radius: var(--mx-radius-sm); color: var(--mx-text-muted); font-size: var(--mx-text-sm); cursor: pointer; white-space: nowrap;
       flex: none; -webkit-tap-highlight-color: transparent;
     }
@@ -457,7 +457,10 @@ export class MxSwitch extends MxElement {
     checked: { type: Boolean, reflect: true }, disabled: { type: Boolean, reflect: true },
     name: { type: String, reflect: true }, value: { type: String }, required: { type: Boolean, reflect: true },
     formDisabled: { state: true },
+    hostLabel: { type: String, attribute: 'aria-label' },
   };
+  /** The host's `aria-label`, passed on to the inner switch. */
+  declare hostLabel: string | null;
   /** On. */
   declare checked: boolean;
   /** Cannot be toggled. */
@@ -506,7 +509,7 @@ export class MxSwitch extends MxElement {
   static styles = [base, css`
     /* Never stretch in grid/flex parents: the hit area must be exactly the visible control. */
     :host { display: inline-flex; width: fit-content; justify-self: start; align-self: center; }
-    button { all: unset; display: inline-flex; align-items: center; gap: var(--mx-space-2); cursor: pointer; font-size: var(--mx-text-md); color: var(--mx-text-secondary); }
+    button { display: inline-flex; align-items: center; gap: var(--mx-space-2); cursor: pointer; font-size: var(--mx-text-md); color: var(--mx-text-secondary); }
     :host([disabled]) button, button[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
     .track { position: relative; width: 28px; height: 16px; flex: none; border-radius: 8px; background: var(--mx-surface-active);
       box-shadow: inset 0 0 0 1px var(--mx-border-strong); transition: background-color var(--mx-duration-base) var(--mx-ease-out); }
@@ -515,7 +518,9 @@ export class MxSwitch extends MxElement {
     :host([checked]) .track { background: var(--mx-accent); box-shadow: none; }
     :host([checked]) .thumb { transform: translateX(12px); background: var(--mx-on-accent); }
     :host([checked]:dir(rtl)) .thumb { transform: translateX(-12px); }
-    button:focus-visible .track { box-shadow: var(--mx-focus-ring); }
+    /* one ring, around the track (as mx-checkbox draws it around the box) */
+    button:focus-visible { outline: none; box-shadow: none; }
+    button:focus-visible .track { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
   `];
   private toggle() {
     if (this.disabled || this.formDisabled) return;
@@ -524,7 +529,7 @@ export class MxSwitch extends MxElement {
   }
   render() {
     return html`<button role="switch" aria-checked=${this.checked ? 'true' : 'false'} aria-disabled=${this.disabled || this.formDisabled ? 'true' : 'false'}
-      aria-required=${this.required ? 'true' : nothing} @click=${this.toggle}>
+      aria-required=${this.required ? 'true' : nothing} aria-label=${this.hostLabel || nothing} @click=${this.toggle}>
       <span class="track">${validationAnchor}<span class="thumb"></span></span><slot></slot></button>`;
   }
 }
