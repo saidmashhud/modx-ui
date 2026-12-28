@@ -1,5 +1,5 @@
 import { css, html, nothing, type PropertyDeclarations, type PropertyValues, type TemplateResult } from 'lit';
-import { base, define, directionOf, MxElement, nextId, kitStrings } from './base.js';
+import { autofocusAllowed, base, deepActive, define, directionOf, mayReturnFocus, MxElement, nextId, kitStrings } from './base.js';
 import './icons.js';
 import './display.js';
 
@@ -74,6 +74,7 @@ export const isPhone = (): boolean => typeof matchMedia !== 'undefined' && match
  * @slot - The content.
  * @csspart popover - The popover box.
  * @cssprop --mx-list-max-height - Max height of a command list inside (56dvh in the phone sheet).
+ * @cssprop --mx-popover-min-width - At least this wide (a select's list: as wide as its field), past the usual 360px too.
  */
 export class MxPopover extends MxElement {
   static properties = { open: { type: Boolean, reflect: true }, placement: { type: String } };
@@ -93,7 +94,9 @@ export class MxPopover extends MxElement {
   static styles = [base, css`
     :host { display: contents; }
     .pop {
-      position: fixed; inset: auto; margin: 0; padding: 0; border: 0; min-width: 200px; max-width: min(360px, calc(100vw - 16px));
+      position: fixed; inset: auto; margin: 0; padding: 0; border: 0; 
+      min-width: min(max(200px, var(--mx-popover-min-width, 0px)), calc(100vw - 16px));
+      max-width: min(max(360px, var(--mx-popover-min-width, 0px)), calc(100vw - 16px));
       background: var(--mx-surface-overlay); color: var(--mx-text); border-radius: var(--mx-radius-lg);
       box-shadow: var(--mx-shadow-popover); overflow: hidden;
       opacity: 0; transform: translateY(-2px) scale(0.985); transform-origin: top left;
@@ -230,6 +233,7 @@ export class MxCommandList extends MxElement {
     emptyText: { type: String, attribute: 'empty-text' },
     nosearch: { type: Boolean, reflect: true },
     nofilter: { type: Boolean },
+    quickKeys: { type: Boolean, attribute: 'quick-keys' },
     active: { state: true },
   };
   /** `{ value, label, group?, hint?, keywords?, icon?, shortcut?, disabled? }[]`. */
@@ -248,6 +252,8 @@ export class MxCommandList extends MxElement {
   declare nosearch: boolean;
   /** Show `items` as given, in order: the app filters on `mx-query` (a server search, mx-combobox's own matching). */
   declare nofilter: boolean;
+  /** While the query is empty, a digit picks the option whose `shortcut` is that digit. Off: shortcuts are only shown. */
+  declare quickKeys: boolean;
   declare active: number;
   private listId = nextId('list');
 
@@ -261,6 +267,7 @@ export class MxCommandList extends MxElement {
     this.emptyText = '';
     this.nosearch = false;
     this.nofilter = false;
+    this.quickKeys = false;
     this.active = 0;
   }
 
@@ -271,6 +278,7 @@ export class MxCommandList extends MxElement {
     input:focus-visible { box-shadow: none; }
     input { flex: 1; height: var(--mx-control-lg); border: 0; outline: 0; background: transparent; color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); }
     input::placeholder { color: var(--mx-text-faint); }
+    ul:focus-visible { outline: none; box-shadow: none; } /* the active option shows where the keyboard is */
     ul { list-style: none; margin: 0; padding: 4px; overflow-y: auto; max-height: var(--mx-list-max-height, 320px); overscroll-behavior: contain; }
     .group { padding: 8px 8px 4px; font: var(--mx-weight-semibold) var(--mx-text-xs) / 1 var(--mx-font-sans); text-transform: uppercase;
       letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); }
@@ -325,9 +333,9 @@ export class MxCommandList extends MxElement {
     }
   }
 
-  /** Focus the search box. */
+  /** Focus the search box; on touch-only devices the list, so the on-screen keyboard waits for a tap on the search box. */
   focusInput() {
-    (this.renderRoot.querySelector('input') as HTMLInputElement | null)?.focus();
+    this.renderRoot.querySelector<HTMLElement>(autofocusAllowed() ? 'input' : 'ul')?.focus();
   }
 
   firstUpdated() {
@@ -346,6 +354,10 @@ export class MxCommandList extends MxElement {
 
   private onKey(e: KeyboardEvent) {
     const list = this.filtered;
+    if (this.quickKeys && !this.query && /^\d$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+      const hit = list.find((it) => !it.disabled && it.shortcut?.length === 1 && it.shortcut[0] === e.key);
+      if (hit) { e.preventDefault(); this.choose(hit); return; }
+    }
     switch (e.key) {
       case 'ArrowDown': e.preventDefault(); this.active = (this.active + 1) % Math.max(1, list.length); break;
       case 'ArrowUp': e.preventDefault(); this.active = (this.active - 1 + list.length) % Math.max(1, list.length); break;
@@ -375,7 +387,8 @@ export class MxCommandList extends MxElement {
           @input=${(e: Event) => { this.query = (e.target as HTMLInputElement).value; this.active = 0; this.emit('mx-query', this.query); }}
           @keydown=${this.onKey} />
       </div>
-      <ul id=${this.listId} role="listbox" aria-multiselectable=${this.multiple ? 'true' : 'false'}>
+      <ul id=${this.listId} role="listbox" tabindex="-1" aria-label=${this.getAttribute('aria-label') || this.placeholder || kitStrings.search}
+        aria-activedescendant=${activeId || nothing} @keydown=${this.onKey} aria-multiselectable=${this.multiple ? 'true' : 'false'}>
         ${list.length === 0 ? html`<li class="empty" role="presentation">${this.emptyText || kitStrings.noResults}</li>` : nothing}
         ${list.map((it, i) => {
           const header = it.group && it.group !== lastGroup ? html`<li class="group" role="presentation">${it.group}</li>` : nothing;
@@ -408,6 +421,8 @@ export interface PickerOptions {
   multiple?: boolean;
   placeholder?: string;
   placement?: Placement;
+  /** Digits pick the option with that `shortcut` while the search is empty (default true). */
+  quickKeys?: boolean;
   onSelect: (value: string, selected: string[]) => void;
   onClose?: () => void;
 }
@@ -419,6 +434,7 @@ export function openPicker(o: PickerOptions): () => void {
   list.items = o.items;
   list.selected = o.selected ?? [];
   list.multiple = !!o.multiple;
+  list.quickKeys = o.quickKeys ?? true;
   list.placeholder = o.placeholder ?? kitStrings.search;
   pop.appendChild(list);
   /* mounted at the end of <body> (or the open dialog): carry the anchor's writing direction along */
@@ -426,7 +442,7 @@ export function openPicker(o: PickerOptions): () => void {
   (dialogStack[dialogStack.length - 1] ?? document.body).appendChild(pop);
   const close = () => pop.hide();
   // Keep the picker's lifecycle events from reaching an enclosing dialog's listeners.
-  pop.addEventListener('mx-open', (e) => e.stopPropagation());
+  pop.addEventListener('mx-open', (e) => { e.stopPropagation(); void list.updateComplete.then(() => list.focusInput()); });
   list.addEventListener('mx-select', (e) => {
     const d = (e as CustomEvent<{ value: string; selected: string[] }>).detail;
     o.onSelect(d.value, d.selected);
@@ -435,22 +451,17 @@ export function openPicker(o: PickerOptions): () => void {
   list.addEventListener('mx-dismiss', close);
   pop.addEventListener('mx-close', (e) => {
     e.stopPropagation();
+    /* before anything is removed: a picker opened from this one (Filter → Status) or a clicked field keeps its focus */
+    const back = mayReturnFocus(pop);
     pop.remove();
     o.onClose?.();
-    if (o.anchor instanceof HTMLElement) o.anchor.focus();
+    if (back && o.anchor instanceof HTMLElement) o.anchor.focus();
   });
   pop.updateComplete.then(() => pop.show(o.anchor, o.placement));
   return close;
 }
 
 /* ───────────── mx-dialog / mx-drawer (native <dialog>: top layer, inert background, Esc) ───────────── */
-
-/** The focused element, looking into shadow roots. */
-function deepActive(): HTMLElement | null {
-  let a = document.activeElement as HTMLElement | null;
-  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement as HTMLElement;
-  return a;
-}
 
 /* header, body and footer of every modal frame */
 const modalCss = css`
@@ -459,8 +470,7 @@ const modalCss = css`
   h2 { flex: 1; margin: 0; font: var(--mx-weight-medium) var(--mx-text-md) / 1.3 var(--mx-font-sans); color: var(--mx-text-secondary); }
   .body { overflow: auto; min-height: 0; }
   footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--mx-space-2); padding: var(--mx-space-3) var(--mx-space-4); border-top: 1px solid var(--mx-border); }
-  footer:not(:has(slot[name='footer'])) { display: none; }
-  .x { all: unset; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
+  .x { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
   .x:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
   .x:focus-visible { box-shadow: var(--mx-focus-ring); }
 `;
@@ -497,6 +507,16 @@ export abstract class MxModal extends MxElement {
       if (!dialogStack.includes(this)) dialogStack.push(this);
     }
     if (!this.open && d.open) d.close();
+  }
+
+  /** The footer is there only while something is slotted into it. */
+  private syncFooter = () => {
+    const slot = this.renderRoot.querySelector<HTMLSlotElement>('slot[name="footer"]');
+    if (slot) slot.parentElement!.hidden = !slot.assignedNodes({ flatten: true }).length;
+  };
+
+  protected firstUpdated() {
+    this.syncFooter();
   }
 
   /** Close it (focus returns to what had it before). */
@@ -553,7 +573,7 @@ export abstract class MxModal extends MxElement {
       ${this.heading ? html`<header><h2>${this.heading}</h2><slot name="header-end"></slot>
         <button class="x" aria-label=${kitStrings.close} @click=${() => this.close()}><mx-icon name="x" size="14"></mx-icon></button></header>` : nothing}
       <div class="body"><slot></slot></div>
-      <footer><slot name="footer"></slot></footer>
+      <footer><slot name="footer" @slotchange=${this.syncFooter}></slot></footer>
     </dialog>`;
   }
 }
@@ -844,7 +864,8 @@ export class MxToastRegion extends MxElement {
     this.toasts = [];
   }
   static styles = [base, css`
-    :host { position: fixed; inset-inline-end: var(--mx-space-4); bottom: calc(var(--mx-space-4) + var(--mx-toast-offset, 0px)); z-index: var(--mx-z-toast); display: flex; flex-direction: column; gap: var(--mx-space-2); }
+    :host { position: fixed; inset-inline-end: var(--mx-space-4); bottom: calc(var(--mx-space-4) + var(--mx-toast-offset, 0px)); z-index: var(--mx-z-toast); }
+    .list { display: flex; flex-direction: column; gap: var(--mx-space-2); }
     @media (max-width: 640px) { :host { inset-inline: var(--mx-space-3); bottom: calc(var(--mx-space-3) + var(--mx-toast-offset, 0px) + var(--mx-safe-bottom, 0px) + var(--mx-keyboard-inset, 0px)); } .toast { min-width: 0; max-width: none; } }
     .toast {
       display: flex; align-items: center; gap: var(--mx-space-3); min-width: 260px; max-width: 420px; padding: 10px var(--mx-space-3);
@@ -855,13 +876,13 @@ export class MxToastRegion extends MxElement {
     .toast[data-tone='danger'] .tone { color: var(--mx-danger); }
     .toast[data-tone='success'] .tone { color: var(--mx-success); }
     .msg { flex: 1; }
-    button { all: unset; cursor: pointer; color: var(--mx-accent-text); font-weight: var(--mx-weight-medium); font-size: var(--mx-text-sm); padding: 2px 4px; border-radius: var(--mx-radius-sm); }
+    button { cursor: pointer; color: var(--mx-accent-text); font-weight: var(--mx-weight-medium); font-size: var(--mx-text-sm); padding: 2px 4px; border-radius: var(--mx-radius-sm); }
     button:focus-visible { box-shadow: var(--mx-focus-ring); }
     .x { color: var(--mx-text-faint); display: inline-flex; }
     @keyframes in { from { opacity: 0; transform: translateY(6px); } }
   `];
   render() {
-    return html`<div role="status" aria-live="polite">${this.toasts.map((t) => html`
+    return html`<div class="list" role="status" aria-live="polite">${this.toasts.map((t) => html`
       <div class="toast" data-tone=${t.tone}>
         <mx-icon class="tone" name=${TONE_ICON[t.tone] ?? 'info'}></mx-icon><span class="msg">${t.message}</span>
         ${t.action ? html`<button @click=${() => this.emit('mx-toast-action', t.id)}>${t.action.label}</button>` : nothing}

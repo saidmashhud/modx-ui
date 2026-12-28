@@ -1,5 +1,5 @@
 import { css, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
-import { base, define, kitStrings, MxElement, nextId, spinner } from './base.js';
+import { base, define, kitStrings, MxElement, nextId, spinner, deepActive, mayReturnFocus } from './base.js';
 import { FormControl, formDataOf } from './form-control.js';
 import { isPhone, position, type CommandItem, type MxCommandList, type MxPopover } from './overlay.js';
 import './overlay.js';
@@ -24,13 +24,6 @@ export function matchOptions(options: readonly ComboOption[], query: string): Co
     hits.push({ o, i, rank: label.startsWith(q) ? 0 : 1 });
   });
   return hits.sort((a, b) => a.rank - b.rank || a.i - b.i).map((h) => h.o);
-}
-
-/** The focused element, looking into shadow roots. */
-function deepActive(): Element | null {
-  let a = document.activeElement;
-  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
-  return a;
 }
 
 const comboCss = css`
@@ -58,7 +51,7 @@ const comboCss = css`
   input:focus-visible { box-shadow: none; }
   input[readonly] { cursor: pointer; }
   .ic { flex: none; display: inline-flex; color: var(--mx-text-muted); }
-  .x, .chev { all: unset; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--mx-radius-sm);
+  .x, .chev { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--mx-radius-sm);
     color: var(--mx-text-muted); cursor: pointer; }
   .x:hover, .chev:hover { color: var(--mx-text); background: var(--mx-surface-hover); }
   .x:focus-visible, .chev:focus-visible { box-shadow: var(--mx-focus-ring); }
@@ -89,7 +82,7 @@ const comboCss = css`
     color: var(--mx-text-muted); font-size: var(--mx-text-md); }
   .empty:empty { display: none; }
   .bar { display: flex; justify-content: space-between; gap: var(--mx-space-2); padding: 4px var(--mx-space-2); border-bottom: 1px solid var(--mx-border); }
-  .link { all: unset; cursor: pointer; font-size: var(--mx-text-sm); color: var(--mx-accent-text); padding: 4px 6px; border-radius: var(--mx-radius-sm); }
+  .link { cursor: pointer; font-size: var(--mx-text-sm); color: var(--mx-accent-text); padding: 4px 6px; border-radius: var(--mx-radius-sm); }
   .link:hover { background: var(--mx-surface-hover); }
   .link:focus-visible { box-shadow: var(--mx-focus-ring); }
   /* aria-disabled, not disabled: a focused button that turns disabled drops focus (and would close the list) */
@@ -421,7 +414,7 @@ export abstract class MxComboField extends MxElement {
           @click=${() => { if (this.open) this.hide(); else { this.input?.focus(); this.show(); } }}><mx-icon name="chevron-down" size="14"></mx-icon></button>
       </div>
       ${this.sheet ? html`<mx-popover @mx-open=${(e: Event) => e.stopPropagation()}
-        @mx-close=${(e: Event) => { e.stopPropagation(); this.closed(); this.sheet = false; this.input?.focus(); }}>
+        @mx-close=${(e: Event) => { e.stopPropagation(); const back = mayReturnFocus(this); this.closed(); this.sheet = false; if (back) this.input?.focus(); }}>
         ${this.open ? html`${this.listHeader()}<mx-command-list id="${this.uid}-sheet" nofilter .items=${items} .selected=${this.chosen} ?multiple=${this.multi}
           .query=${this.query} aria-label=${this.label || this.placeholder || nothing} empty-text=${this.loading ? kitStrings.loading : this.emptyText || kitStrings.noResults}
           @mx-query=${(e: CustomEvent<string>) => { e.stopPropagation(); this.setQuery(e.detail); }}
@@ -627,7 +620,7 @@ export class MxMultiselect extends MxComboField {
       border: 1px solid var(--mx-border-strong); border-radius: var(--mx-radius-full); background: var(--mx-surface-active);
       color: var(--mx-text-secondary); font-size: var(--mx-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     :host([size='sm']) .chip { height: 20px; }
-    .chip-x { all: unset; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--mx-text-muted); cursor: pointer; flex: none; }
+    .chip-x { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--mx-text-muted); cursor: pointer; flex: none; }
     .chip-x:hover { color: var(--mx-text); background: var(--mx-surface-hover); }
     .chip-x:focus-visible { box-shadow: var(--mx-focus-ring); }
   `];

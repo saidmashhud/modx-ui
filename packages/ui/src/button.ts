@@ -30,6 +30,10 @@ export class MxButton extends MxElement {
     type: { type: String },
     label: { type: String },
     pressed: { type: Boolean, reflect: true },
+    hostLabel: { type: String, attribute: 'aria-label' },
+    hostPressed: { type: String, attribute: 'aria-pressed' },
+    expanded: { type: String, attribute: 'aria-expanded' },
+    haspopup: { type: String, attribute: 'aria-haspopup' },
   };
   /** primary (the call to action), secondary, ghost or danger. */
   declare variant: ButtonVariant;
@@ -48,6 +52,11 @@ export class MxButton extends MxElement {
   declare formDisabled: boolean;
   /** The host's `aria-description` (an mx-tooltip around the button sets it), passed on to the focusable inner button. */
   declare description: string;
+  /** The host's `aria-label`, `aria-pressed`, `aria-expanded` and `aria-haspopup`: passed on to the inner button. */
+  declare hostLabel: string | null;
+  declare hostPressed: string | null;
+  declare expanded: string | null;
+  declare haspopup: string | null;
   private fc = new FormControl(this);
   /** Accessible name for an icon-only button. */
   declare label: string;
@@ -140,8 +149,10 @@ export class MxButton extends MxElement {
       type="button"
       ?disabled=${this.disabled || this.formDisabled}
       aria-busy=${this.loading ? 'true' : 'false'}
-      aria-pressed=${this.hasAttribute('pressed') || this.pressed ? 'true' : nothing}
-      aria-label=${this.label || nothing}
+      aria-pressed=${this.hasAttribute('pressed') || this.pressed ? 'true' : this.hostPressed || nothing}
+      aria-expanded=${this.expanded || nothing}
+      aria-haspopup=${this.haspopup || nothing}
+      aria-label=${this.label || this.hostLabel || nothing}
       aria-description=${this.description || nothing}
       @click=${this.onClick}
     >

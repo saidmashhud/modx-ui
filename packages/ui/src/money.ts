@@ -354,7 +354,7 @@ export class MxMoneyInput extends MxElement {
       border-radius: var(--mx-radius-sm); background: var(--mx-surface-active); color: var(--mx-text-secondary); font: inherit;
       font-size: var(--mx-text-sm); font-weight: var(--mx-weight-medium); cursor: pointer; }
     select:hover { color: var(--mx-text); }
-    select:focus-visible { outline: none; box-shadow: var(--mx-focus-ring); }
+    select:focus-visible { box-shadow: var(--mx-focus-ring); }
     .cur mx-icon { position: absolute; inset-inline-end: 4px; pointer-events: none; color: var(--mx-text-muted); }
     .code { padding-inline: var(--mx-space-2); font-size: var(--mx-text-sm); font-weight: var(--mx-weight-medium); color: var(--mx-text-secondary); }
     .error { color: var(--mx-danger); font-size: var(--mx-text-sm); }

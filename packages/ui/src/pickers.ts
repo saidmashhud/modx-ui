@@ -1,5 +1,5 @@
 import { css, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
-import { base, define, directionOf, inlineStep, kitStrings, MxElement, validationAnchor, nextId } from './base.js';
+import { base, define, directionOf, inlineStep, kitStrings, mayReturnFocus, MxElement, validationAnchor, nextId } from './base.js';
 import { FormControl, formDataOf } from './form-control.js';
 import type { CommandItem, MxCommandList, MxPopover } from './overlay.js';
 import './overlay.js';
@@ -12,7 +12,7 @@ const fieldCss = css`
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   label { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
   .trigger {
-    all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--mx-space-2); width: 100%; min-width: 0;
+    box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--mx-space-2); width: 100%; min-width: 0;
     height: var(--mx-control-md); padding-block: 0; padding-inline: var(--mx-space-3) var(--mx-space-2); border: 1px solid var(--mx-border-strong);
     border-radius: var(--mx-radius-md); background: var(--mx-surface); color: var(--mx-text); font-size: var(--mx-field-size); cursor: pointer;
     transition: border-color var(--mx-duration-fast) var(--mx-ease-out), box-shadow var(--mx-duration-fast) var(--mx-ease-out);
@@ -63,7 +63,10 @@ export class MxSelect extends MxElement {
     disabled: { type: Boolean, reflect: true },
     icon: { type: String },
     open: { state: true },
+    hostLabel: { type: String, attribute: 'aria-label' },
   };
+  /** The host's `aria-label`: names the trigger (with the chosen value) and the list. */
+  declare hostLabel: string | null;
   /** The chosen value (single). */
   declare value: string;
   /** The chosen values (`multiple`). */
@@ -158,11 +161,11 @@ export class MxSelect extends MxElement {
       const list = this.list, pop = this.pop, tr = this.trigger;
       if (!list || !pop || !tr) return;
       list.query = query;
-      list.style.minWidth = `${Math.round(tr.getBoundingClientRect().width)}px`;
+      pop.style.setProperty('--mx-popover-min-width', `${Math.round(tr.getBoundingClientRect().width)}px`);
       pop.show(tr, 'bottom-start');
       const cur = this.selected[0];
       if (cur !== undefined && !query) list.activate(cur);
-      requestAnimationFrame(() => list.focusInput());
+      void pop.updateComplete.then(() => list.focusInput());
     });
   }
 
@@ -204,9 +207,10 @@ export class MxSelect extends MxElement {
     const items: CommandItem[] = this.options.map((o) => ({ value: o.value, label: o.label, hint: o.hint, icon: o.icon, group: o.group, disabled: o.disabled }));
     const search = this.searchable || this.options.length > 7;
     return html`<div class="field">
-      ${this.label ? html`<label id="${this.uid}-l" @click=${() => this.trigger?.focus()}>${this.label}</label>` : nothing}
+      ${this.label ? html`<label id="${this.uid}-l" @click=${() => this.trigger?.focus()}>${this.label}</label>`
+        : this.hostLabel ? html`<span id="${this.uid}-l" hidden>${this.hostLabel}</span>` : nothing}
       <button class="trigger" part="trigger" type="button" aria-haspopup="listbox" aria-expanded=${this.open ? 'true' : 'false'}
-        aria-labelledby=${this.label ? `${this.uid}-l ${this.uid}-v` : nothing} aria-label=${this.label ? nothing : this.placeholder || nothing}
+        aria-labelledby=${this.label || this.hostLabel ? `${this.uid}-l ${this.uid}-v` : nothing} aria-label=${this.label || this.hostLabel ? nothing : this.placeholder || nothing}
         aria-required=${this.required ? 'true' : nothing}
         ?disabled=${this.off} @click=${() => (this.open ? this.hide() : this.show())} @keydown=${this.onKey}>${validationAnchor}
         ${this.icon ? html`<span class="ic"><mx-icon name=${this.icon} size="14"></mx-icon></span>` : nothing}
@@ -214,9 +218,9 @@ export class MxSelect extends MxElement {
         <span class="ic"><mx-icon name="chevron-down" size="14"></mx-icon></span>
       </button>
       <mx-popover @mx-open=${(e: Event) => e.stopPropagation()}
-        @mx-close=${(e: Event) => { e.stopPropagation(); this.open = false; this.trigger?.focus(); }}>
+        @mx-close=${(e: Event) => { e.stopPropagation(); const back = mayReturnFocus(this); this.open = false; if (back) this.trigger?.focus(); }}>
         ${this.open ? html`<mx-command-list .items=${items} .selected=${this.selected} ?multiple=${this.multiple} ?nosearch=${!search}
-          aria-label=${this.label || this.placeholder || nothing}
+          aria-label=${this.label || this.hostLabel || this.placeholder || nothing}
           @mx-select=${this.onPick} @mx-dismiss=${(e: Event) => { e.stopPropagation(); this.hide(); }}></mx-command-list>` : nothing}
       </mx-popover>
     </div>`;
@@ -425,7 +429,10 @@ export class MxDatePicker extends MxElement {
     focusDay: { state: true },
     pending: { state: true },
     hoverDay: { state: true },
+    hostLabel: { type: String, attribute: 'aria-label' },
   };
+  /** The host's `aria-label`: names the trigger (with the chosen date) and the calendar. */
+  declare hostLabel: string | null;
   /** Epoch ms of the day (00:00 UTC); in month mode "YYYY-MM". */
   declare value: number | string | null;
   /** `day` (default) or `month`. */
@@ -540,16 +547,16 @@ export class MxDatePicker extends MxElement {
     @media (max-width: 640px) { .cal { width: min(100%, 420px); margin: 0 auto; } .d { height: var(--mx-control-md); } }
     .top { display: flex; align-items: center; gap: var(--mx-space-1); }
     .top b { flex: 1; text-align: center; font-weight: var(--mx-weight-medium); font-size: var(--mx-text-md); text-transform: capitalize; }
-    .nav { all: unset; display: grid; place-items: center; width: var(--mx-control-sm); height: var(--mx-control-sm); border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
+    .nav { display: grid; place-items: center; width: var(--mx-control-sm); height: var(--mx-control-sm); border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
     .nav:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .typed { box-sizing: border-box; width: 100%; height: var(--mx-control-md); padding: 0 var(--mx-space-2); border: 1px solid var(--mx-border-strong);
       border-radius: var(--mx-radius-md); background: var(--mx-surface); color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); }
-    .typed:focus { outline: none; border-color: var(--mx-accent); }
+    .typed:focus { outline: 2px solid transparent; box-shadow: none; border-color: var(--mx-accent); }
     .typed[aria-invalid='true'] { border-color: var(--mx-danger); }
     table { border-collapse: collapse; width: 100%; table-layout: fixed; }
     th { font: var(--mx-weight-semibold) var(--mx-text-xs)/1 var(--mx-font-sans); letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); text-transform: uppercase; padding: 4px 0; }
     td { padding: 1px; text-align: center; }
-    .d { all: unset; box-sizing: border-box; width: 100%; height: var(--mx-control-sm); display: grid; place-items: center; border-radius: var(--mx-radius-md);
+    .d { box-sizing: border-box; width: 100%; height: var(--mx-control-sm); display: grid; place-items: center; border-radius: var(--mx-radius-md);
       font-size: var(--mx-text-md); font-variant-numeric: tabular-nums; color: var(--mx-text-secondary); cursor: pointer; }
     .d:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .d.out { color: var(--mx-text-muted); }
@@ -562,14 +569,14 @@ export class MxDatePicker extends MxElement {
     .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
     .months .row { display: contents; }
     @media (max-width: 640px) { .months { grid-template-columns: repeat(3, 1fr); } }
-    .mo { all: unset; box-sizing: border-box; height: var(--mx-control-md); display: grid; place-items: center; border-radius: var(--mx-radius-md);
+    .mo { box-sizing: border-box; height: var(--mx-control-md); display: grid; place-items: center; border-radius: var(--mx-radius-md);
       font-size: var(--mx-text-md); color: var(--mx-text-secondary); cursor: pointer; text-transform: capitalize; }
     .mo:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .mo.today { box-shadow: inset 0 0 0 1px var(--mx-border-strong); }
     .mo[aria-selected='true'] { background: var(--mx-accent); color: var(--mx-on-accent); }
     .mo[aria-disabled='true'] { opacity: 0.35; cursor: default; pointer-events: none; }
     .mo:focus-visible { box-shadow: var(--mx-focus-ring); }
-    .link { all: unset; cursor: pointer; font-size: var(--mx-text-sm); color: var(--mx-accent-text); padding: 4px 6px; border-radius: var(--mx-radius-sm); }
+    .link { cursor: pointer; font-size: var(--mx-text-sm); color: var(--mx-accent-text); padding: 4px 6px; border-radius: var(--mx-radius-sm); }
     .link:hover { background: var(--mx-surface-hover); }
     .link:focus-visible { box-shadow: var(--mx-focus-ring); }
   `];
@@ -764,9 +771,10 @@ export class MxDatePicker extends MxElement {
     const pickLabel = this.isMonth ? kitStrings.pickMonth : kitStrings.pickDate;
     const hint = kitStrings.dateFormatHint || dateHint(kitStrings.locale);
     return html`<div class="field">
-      ${this.label ? html`<label id="${this.uid}-l" @click=${() => this.trigger?.focus()}>${this.label}</label>` : nothing}
+      ${this.label ? html`<label id="${this.uid}-l" @click=${() => this.trigger?.focus()}>${this.label}</label>`
+        : this.hostLabel ? html`<span id="${this.uid}-l" hidden>${this.hostLabel}</span>` : nothing}
       <button class="trigger" part="trigger" type="button" aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}
-        aria-labelledby=${this.label ? `${this.uid}-l ${this.uid}-v` : nothing} aria-label=${this.label ? nothing : this.placeholder || pickLabel}
+        aria-labelledby=${this.label || this.hostLabel ? `${this.uid}-l ${this.uid}-v` : nothing} aria-label=${this.label || this.hostLabel ? nothing : this.placeholder || pickLabel}
         aria-controls=${this.open ? `${this.uid}-cal` : nothing}
         ?disabled=${this.off} @click=${() => (this.open ? this.hide() : this.show())}
         @keydown=${(e: KeyboardEvent) => { if (!this.open && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.show(); } }}>${validationAnchor}
@@ -774,8 +782,8 @@ export class MxDatePicker extends MxElement {
         <span id="${this.uid}-v" style="display:contents">${this.display()}</span>
       </button>
       <mx-popover @mx-open=${(e: Event) => e.stopPropagation()}
-        @mx-close=${(e: Event) => { e.stopPropagation(); this.open = false; this.trigger?.focus(); }}>
-        ${this.open && this.isMonth ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || pickLabel}
+        @mx-close=${(e: Event) => { e.stopPropagation(); const back = mayReturnFocus(this); this.open = false; if (back) this.trigger?.focus(); }}>
+        ${this.open && this.isMonth ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || this.hostLabel || pickLabel}
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); } }}>
           <div class="top">
             <button class="nav" type="button" aria-label=${kitStrings.prevYear} @click=${() => { this.focusMonth = addMonthsYm(this.focusMonth, -12); }}><mx-icon name="chevron-left" size="14"></mx-icon></button>
@@ -787,7 +795,7 @@ export class MxDatePicker extends MxElement {
             <button class="link" type="button" @click=${() => { const t = thisMonth(); this.focusMonth = t; this.commitMonth(t); }}>${kitStrings.thisMonth}</button>
             ${this.clearable && has ? html`<button class="link" type="button" @click=${() => this.commitMonth('')}>${kitStrings.clear}</button>` : nothing}
           </div>
-        </div>` : this.open ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || pickLabel}
+        </div>` : this.open ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || this.hostLabel || pickLabel}
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); } }}>
           <input class="typed" aria-label=${hint} placeholder=${hint}
             .value=${this.range ? '' : this.ms != null ? this.fmt(msToDay(this.ms), { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''}
@@ -901,7 +909,7 @@ export class MxDateRangePicker extends MxDatePicker {
 
   static styles = [...MxDatePicker.styles, css`
     .presets { display: flex; flex-wrap: wrap; gap: var(--mx-space-1); }
-    .preset { all: unset; box-sizing: border-box; height: var(--mx-control-xs); padding: 0 var(--mx-space-2); border-radius: var(--mx-radius-full);
+    .preset { box-sizing: border-box; height: var(--mx-control-xs); padding: 0 var(--mx-space-2); border-radius: var(--mx-radius-full);
       border: 1px solid var(--mx-border-strong); font-size: var(--mx-text-sm); color: var(--mx-text-secondary); cursor: pointer; white-space: nowrap; }
     .preset:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .preset[aria-pressed='true'] { background: var(--mx-surface-selected); border-color: var(--mx-accent); color: var(--mx-text); }
