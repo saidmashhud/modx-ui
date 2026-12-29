@@ -662,7 +662,7 @@ const modalCss = css`
 export abstract class MxModal extends MxElement {
   static properties: PropertyDeclarations = {
     open: { type: Boolean, reflect: true }, heading: { type: String }, description: { type: String },
-    padded: { type: Boolean, reflect: true }, dirty: { type: Boolean },
+    padded: { type: Boolean, reflect: true }, dirty: { type: Boolean }, guard: { type: Boolean },
   };
   /** Shown as a modal. */
   declare open: boolean;
@@ -674,6 +674,10 @@ export abstract class MxModal extends MxElement {
   declare padded: boolean;
   /** There is something unsaved: ×, Esc and the backdrop ask before closing (`kitStrings.unsaved…`). `close()` does not ask. */
   declare dirty: boolean;
+  /** `dirty` by itself: once the person changes any field inside, until it closes. For forms, not for search or instant settings. */
+  declare guard: boolean;
+  /** A field inside was changed since it opened. */
+  private touched = false;
   private asking = false;
   private uid = nextId('modal');
 
@@ -684,6 +688,11 @@ export abstract class MxModal extends MxElement {
     this.description = '';
     this.padded = false;
     this.dirty = false;
+    this.guard = false;
+    for (const type of ['input', 'mx-input', 'mx-change']) this.addEventListener(type, (e) => {
+      /* not from a dialog opened over this one */
+      if (e.composedPath().find((x) => x instanceof MxModal) === this) this.touched = true;
+    });
   }
 
   /** Focus before opening, given back on close. */
@@ -694,6 +703,7 @@ export abstract class MxModal extends MxElement {
   protected updated(changed: Map<string, unknown>) {
     const d = this.renderRoot.querySelector('dialog');
     if (!d || !changed.has('open')) return;
+    this.touched = false;
     if (this.open && !d.open) {
       this.returnTo = deepActive();
       d.showModal();
@@ -721,7 +731,7 @@ export abstract class MxModal extends MxElement {
   /** The person asked to close it: `mx-request-close` can stop that, `dirty` asks first. */
   protected async dismiss() {
     if (this.asking || !this.emit('mx-request-close', undefined, { cancelable: true })) return;
-    if (this.dirty) {
+    if (this.dirty || (this.guard && this.touched)) {
       this.asking = true;
       const go = await confirmDialog({ heading: kitStrings.unsavedTitle, message: kitStrings.unsavedText, confirm: kitStrings.discard, cancel: kitStrings.keepEditing, danger: true });
       this.asking = false;

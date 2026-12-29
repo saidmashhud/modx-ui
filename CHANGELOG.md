@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-29
+
+- `mx-dialog`, `mx-drawer`: `guard` — once a field inside is changed, ×, Esc and the backdrop ask before closing. No
+  bookkeeping of `dirty` in the app.
+- `mx-checkbox`: `label`, the accessible name of a box without visible text.
+
 ## 0.7.0 — 2026-12-29
 
 Dialogs, menus, the calendar, hints and toasts.

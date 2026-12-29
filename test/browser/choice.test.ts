@@ -12,6 +12,13 @@ function formOf(root: HTMLElement): { form: HTMLFormElement; submitted: FormData
 }
 
 describe('mx-checkbox', () => {
+  it('mx-checkbox label: the name of a box without visible text', async () => {
+    const { el } = await mount<HTMLElement>('<mx-checkbox label="Select row"></mx-checkbox>');
+    const box = el.shadowRoot!.querySelector('[role="checkbox"]')!;
+    expect(box.getAttribute('aria-label')).toBe('Select row');
+    expect(box.getBoundingClientRect().width).toBe(16);
+  });
+
   it('toggles with a click on the label and with Space; emits mx-change; aria-checked follows', async () => {
     const { el } = await mount<MxCheckbox>('<mx-checkbox>Email me</mx-checkbox>');
     const box = shadow(el, '[role="checkbox"]');
