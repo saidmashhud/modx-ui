@@ -1,11 +1,11 @@
-/* modx-ui design tokens: a neutral gray scale, one indigo accent, status colors, type, spacing, radii, shadows and motion, with dark and light themes (data-theme on the root element). */
+/* modx-ui design tokens: a neutral gray scale, one loud flat colour (--mx-brand) with black on it, status colors, type, spacing, radii, shadows and motion, with dark and light themes (data-theme on the root element). */
 :root {
   /* primitives */
   --mx-gray-0: #ffffff;
-  --mx-gray-50: #f9f9f9;
-  --mx-gray-75: #f5f5f5;
-  --mx-gray-100: #eeeeee;
-  --mx-gray-200: #e0e0e0;
+  --mx-gray-50: #f8f7f9;
+  --mx-gray-75: #f5f4f6;
+  --mx-gray-100: #f2f1f3;
+  --mx-gray-200: #e4e3e6;
   --mx-gray-300: #c4c4c6;
   --mx-gray-400: #a3a3a3;
   --mx-gray-450: #8a8a8a;
@@ -13,11 +13,22 @@
   --mx-gray-550: #6b6c70;
   --mx-gray-600: #5a5b5f;
   --mx-gray-700: #3a3b3f;
-  --mx-gray-800: #2c2d30;
-  --mx-gray-850: #242527;
-  --mx-gray-900: #202123;
-  --mx-gray-950: #1d1e1f;
-  --mx-gray-1000: #161718;
+  --mx-gray-800: #28282c;
+  --mx-gray-850: #1f1f22;
+  --mx-gray-900: #17171a;
+  --mx-gray-950: #101012;
+  --mx-gray-1000: #0b0b0c;
+
+  /* the flat colours: large fields of one of them with --mx-on-brand on top, never as text on white */
+  --mx-lime-300: #dcfd8a;
+  --mx-lime-400: #c9f751;
+  --mx-lime-500: #b2e232;
+  --mx-pink-300: #ffa3f0;
+  --mx-lilac-300: #c2adff;
+  --mx-lilac-700: #5a35c6;
+  --mx-ink: #0b0b0c;
+  --mx-brand: var(--mx-lime-400);
+  --mx-on-brand: var(--mx-ink);
 
   --mx-indigo-100: #dad9ff;
   --mx-indigo-200: #c0bfff;
@@ -58,11 +69,11 @@
 
   --mx-leading-tight: 1.2;
   --mx-leading-normal: 1.5;
-  --mx-tracking-tight: -0.03em; /* -1.5px @ 48px */
+  --mx-tracking-tight: -0.045em; /* the largest type */
   --mx-tracking-eyebrow: 0.08em;
   /* the site's display type: big headings pull in, page titles a little */
-  --mx-tracking-display: -0.025em;
-  --mx-tracking-title: -0.015em;
+  --mx-tracking-display: -0.035em;
+  --mx-tracking-title: -0.02em;
 
   --mx-weight-light: 300;
   --mx-weight-regular: 400;
@@ -82,10 +93,10 @@
   --mx-space-12: 3rem;
 
   /* shape */
-  --mx-radius-sm: 3px;
-  --mx-radius-md: 4px;
-  --mx-radius-lg: 8px;
-  --mx-radius-xl: 12px;
+  --mx-radius-sm: 6px;
+  --mx-radius-md: 10px;
+  --mx-radius-lg: 14px;
+  --mx-radius-xl: 20px;
   --mx-radius-full: 999px;
 
   /* motion */
@@ -133,18 +144,18 @@
   --mx-surface-overlay: var(--mx-gray-800);
   --mx-surface-hover: rgba(255, 255, 255, 0.07);
   --mx-surface-active: rgba(255, 255, 255, 0.11);
-  --mx-surface-selected: rgba(71, 67, 255, 0.16);
+  --mx-surface-selected: rgba(201, 247, 81, 0.13);
   --mx-border: rgba(255, 255, 255, 0.08);
   --mx-border-strong: rgba(255, 255, 255, 0.14);
   --mx-text: var(--mx-gray-50);
   --mx-text-secondary: var(--mx-gray-300);
   --mx-text-muted: var(--mx-gray-400);
   --mx-text-faint: var(--mx-gray-500);
-  --mx-accent: var(--mx-indigo-500);
-  --mx-accent-hover: var(--mx-indigo-400);
-  --mx-accent-pressed: var(--mx-indigo-700);
-  --mx-accent-text: var(--mx-indigo-200);
-  --mx-on-accent: var(--mx-gray-0);
+  --mx-accent: var(--mx-brand);
+  --mx-accent-hover: var(--mx-lime-300);
+  --mx-accent-pressed: var(--mx-lime-500);
+  --mx-accent-text: var(--mx-lime-300);
+  --mx-on-accent: var(--mx-on-brand);
   --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
   --mx-shadow-popover: 0 0 0 1px var(--mx-border-strong), 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
   --mx-shadow-dialog: 0 0 0 1px var(--mx-border-strong), 0 4px 12px rgba(0, 0, 0, 0.35), 0 24px 64px rgba(0, 0, 0, 0.5);
@@ -154,7 +165,7 @@
   --mx-warning: var(--mx-orange-500);
   /* fields and secondary buttons; their border stands out more than a divider */
   --mx-surface-control: var(--mx-gray-850);
-  --mx-surface-control-hover: #303135;
+  --mx-surface-control-hover: #2b2b2f;
   --mx-border-control: rgba(255, 255, 255, 0.25);
   /* --mx-success / -warning / -danger fill bars and charts; text and icons take -text, washes -subtle */
   --mx-success-text: var(--mx-green-500);
@@ -169,9 +180,9 @@
   --mx-status-progress: var(--mx-yellow-500);
   --mx-status-review: var(--mx-green-500);
   --mx-status-done: var(--mx-focus);
-  --mx-focus: #7b78ff;
-  /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
-  --mx-accent-edge: rgba(255, 255, 255, 0.28);
+  --mx-focus: var(--mx-lilac-300);
+  /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
+  --mx-accent-edge: transparent;
   --mx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
   --mx-scrollbar: rgba(255, 255, 255, 0.28);
 }
@@ -187,18 +198,18 @@
   --mx-surface-overlay: var(--mx-gray-800);
   --mx-surface-hover: rgba(255, 255, 255, 0.07);
   --mx-surface-active: rgba(255, 255, 255, 0.11);
-  --mx-surface-selected: rgba(71, 67, 255, 0.16);
+  --mx-surface-selected: rgba(201, 247, 81, 0.13);
   --mx-border: rgba(255, 255, 255, 0.08);
   --mx-border-strong: rgba(255, 255, 255, 0.14);
   --mx-text: var(--mx-gray-50);
   --mx-text-secondary: var(--mx-gray-300);
   --mx-text-muted: var(--mx-gray-400);
   --mx-text-faint: var(--mx-gray-500);
-  --mx-accent: var(--mx-indigo-500);
-  --mx-accent-hover: var(--mx-indigo-400);
-  --mx-accent-pressed: var(--mx-indigo-700);
-  --mx-accent-text: var(--mx-indigo-200);
-  --mx-on-accent: var(--mx-gray-0);
+  --mx-accent: var(--mx-brand);
+  --mx-accent-hover: var(--mx-lime-300);
+  --mx-accent-pressed: var(--mx-lime-500);
+  --mx-accent-text: var(--mx-lime-300);
+  --mx-on-accent: var(--mx-on-brand);
   --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
   --mx-shadow-popover: 0 0 0 1px var(--mx-border-strong), 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
   --mx-shadow-dialog: 0 0 0 1px var(--mx-border-strong), 0 4px 12px rgba(0, 0, 0, 0.35), 0 24px 64px rgba(0, 0, 0, 0.5);
@@ -208,7 +219,7 @@
   --mx-warning: var(--mx-orange-500);
   /* fields and secondary buttons; their border stands out more than a divider */
   --mx-surface-control: var(--mx-gray-850);
-  --mx-surface-control-hover: #303135;
+  --mx-surface-control-hover: #2b2b2f;
   --mx-border-control: rgba(255, 255, 255, 0.25);
   /* --mx-success / -warning / -danger fill bars and charts; text and icons take -text, washes -subtle */
   --mx-success-text: var(--mx-green-500);
@@ -223,9 +234,9 @@
   --mx-status-progress: var(--mx-yellow-500);
   --mx-status-review: var(--mx-green-500);
   --mx-status-done: var(--mx-focus);
-  --mx-focus: #7b78ff;
-  /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
-  --mx-accent-edge: rgba(255, 255, 255, 0.28);
+  --mx-focus: var(--mx-lilac-300);
+  /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
+  --mx-accent-edge: transparent;
   --mx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
   --mx-scrollbar: rgba(255, 255, 255, 0.28);
 }
@@ -241,7 +252,7 @@
   --mx-surface-overlay: var(--mx-gray-0);
   --mx-surface-hover: rgba(29, 30, 31, 0.06);
   --mx-surface-active: rgba(29, 30, 31, 0.1);
-  --mx-surface-selected: rgba(71, 67, 255, 0.1);
+  --mx-surface-selected: rgba(201, 247, 81, 0.45);
   --mx-border: var(--mx-gray-200);
   --mx-border-strong: var(--mx-gray-300);
   --mx-text: var(--mx-gray-950);
@@ -251,7 +262,12 @@
   --mx-text-muted: var(--mx-gray-550);
   --mx-text-faint: #808185;
   --mx-danger: var(--mx-red-600);
-  --mx-accent-text: var(--mx-indigo-700);
+  --mx-accent-text: var(--mx-lilac-700);
+  /* black on white; the brand colour fills, it never writes */
+  --mx-accent: var(--mx-ink);
+  --mx-accent-hover: #323236;
+  --mx-accent-pressed: #000000;
+  --mx-on-accent: var(--mx-gray-0);
   --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
   --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 2px 4px rgba(29, 30, 31, 0.06), 0 12px 32px rgba(29, 30, 31, 0.12);
   --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 4px 12px rgba(29, 30, 31, 0.08), 0 24px 64px rgba(29, 30, 31, 0.18);
@@ -266,15 +282,15 @@
   --mx-danger-text: #b9262c;
   --mx-danger-fill: var(--mx-red-600);
   --mx-on-danger: var(--mx-gray-0);
-  --mx-accent-subtle: color-mix(in oklab, var(--mx-accent) 10%, transparent);
+  --mx-accent-subtle: color-mix(in oklab, var(--mx-brand) 40%, transparent);
   --mx-success-subtle: color-mix(in oklab, var(--mx-success) 10%, transparent);
   --mx-warning-subtle: color-mix(in oklab, var(--mx-warning) 10%, transparent);
   --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 10%, transparent);
   --mx-status-progress: #a87400;
   --mx-status-review: #1f7a4d;
-  --mx-status-done: var(--mx-indigo-500);
-  --mx-focus: var(--mx-indigo-500);
-  /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
+  --mx-status-done: var(--mx-lilac-700);
+  --mx-focus: var(--mx-lilac-700);
+  /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
   --mx-accent-edge: transparent;
   --mx-shadow-raised: 0 1px 2px rgba(29, 30, 31, 0.08), 0 2px 8px rgba(29, 30, 31, 0.05);
   --mx-scrollbar: rgba(29, 30, 31, 0.32);
@@ -293,7 +309,7 @@
     --mx-surface-overlay: var(--mx-gray-0);
     --mx-surface-hover: rgba(29, 30, 31, 0.06);
     --mx-surface-active: rgba(29, 30, 31, 0.1);
-    --mx-surface-selected: rgba(71, 67, 255, 0.1);
+    --mx-surface-selected: rgba(201, 247, 81, 0.45);
     --mx-border: var(--mx-gray-200);
     --mx-border-strong: var(--mx-gray-300);
     --mx-text: var(--mx-gray-950);
@@ -303,7 +319,12 @@
     --mx-text-muted: var(--mx-gray-550);
     --mx-text-faint: #808185;
     --mx-danger: var(--mx-red-600);
-    --mx-accent-text: var(--mx-indigo-700);
+    --mx-accent-text: var(--mx-lilac-700);
+    /* black on white; the brand colour fills, it never writes */
+    --mx-accent: var(--mx-ink);
+    --mx-accent-hover: #323236;
+    --mx-accent-pressed: #000000;
+    --mx-on-accent: var(--mx-gray-0);
     --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
     --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 2px 4px rgba(29, 30, 31, 0.06), 0 12px 32px rgba(29, 30, 31, 0.12);
     --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 4px 12px rgba(29, 30, 31, 0.08), 0 24px 64px rgba(29, 30, 31, 0.18);
@@ -318,15 +339,15 @@
     --mx-danger-text: #b9262c;
     --mx-danger-fill: var(--mx-red-600);
     --mx-on-danger: var(--mx-gray-0);
-    --mx-accent-subtle: color-mix(in oklab, var(--mx-accent) 10%, transparent);
+    --mx-accent-subtle: color-mix(in oklab, var(--mx-brand) 40%, transparent);
     --mx-success-subtle: color-mix(in oklab, var(--mx-success) 10%, transparent);
     --mx-warning-subtle: color-mix(in oklab, var(--mx-warning) 10%, transparent);
     --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 10%, transparent);
     --mx-status-progress: #a87400;
     --mx-status-review: #1f7a4d;
-    --mx-status-done: var(--mx-indigo-500);
-    --mx-focus: var(--mx-indigo-500);
-    /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
+    --mx-status-done: var(--mx-lilac-700);
+    --mx-focus: var(--mx-lilac-700);
+    /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
     --mx-accent-edge: transparent;
     --mx-shadow-raised: 0 1px 2px rgba(29, 30, 31, 0.08), 0 2px 8px rgba(29, 30, 31, 0.05);
     --mx-scrollbar: rgba(29, 30, 31, 0.32);
@@ -344,7 +365,7 @@
 
 /* What the browser draws itself follows the theme too. */
 :root, [data-theme] { accent-color: var(--mx-accent); scrollbar-color: var(--mx-scrollbar) transparent; }
-::selection { background: color-mix(in oklab, var(--mx-accent) 38%, transparent); }
+::selection { background: color-mix(in oklab, var(--mx-brand) 55%, transparent); }
 
 /* Touch: 44px targets (WCAG 2.5.5 / Apple HIG). */
 @media (pointer: coarse) {

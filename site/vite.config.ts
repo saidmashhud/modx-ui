@@ -41,7 +41,7 @@ const pages = readdirSync(site).filter((f) => f.endsWith('.html'));
 /* Inter and Geologica: the families the tokens name (--mx-font-sans, --mx-font-display). */
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />'
   + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Geologica:wght@400..700&display=swap" />'
-  + '<meta name="color-scheme" content="dark light" /><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22m8 1.75 5.5 3.1v6.3L8 14.25l-5.5-3.1v-6.3z%22 fill=%22%234743ff%22/%3E%3C/svg%3E" />';
+  + '<meta name="color-scheme" content="dark light" /><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22m8 1.75 5.5 3.1v6.3L8 14.25l-5.5-3.1v-6.3z%22 fill=%22%230b0b0c%22/%3E%3C/svg%3E" />';
 
 export default defineConfig({
   root: site,

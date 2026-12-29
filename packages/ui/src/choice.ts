@@ -106,7 +106,7 @@ export class MxCheckbox extends MxElement {
   private get off(): boolean { return this.disabled || this.formDisabled; }
 
   static styles = [base, choiceCss, css`
-    .mark { border-radius: var(--mx-radius-sm); }
+    .mark { border-radius: 5px; }
     :host([checked]) .mark, :host([indeterminate]) .mark { background: var(--mx-accent); border-color: var(--mx-accent); }
   `];
 

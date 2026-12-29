@@ -488,7 +488,7 @@ export class MxSegmented extends MxElement {
   }
   static styles = [base, css`
     :host { display: inline-flex; max-width: 100%; min-width: 0; }
-    .group { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--mx-radius-md); background: var(--mx-bg-sunken); border: 1px solid var(--mx-border);
+    .group { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--mx-radius-full); background: var(--mx-bg-sunken); border: 1px solid var(--mx-border);
       box-sizing: border-box; height: var(--mx-control-md); max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; scroll-snap-type: inline proximity;
       --l: 0px; --r: 0px; mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
     :host([size='sm']) .group { height: var(--mx-control-sm); }
@@ -496,7 +496,7 @@ export class MxSegmented extends MxElement {
     @media (max-width: 720px) { :host([collapse]) .lbl { display: none; } }
     button {
       display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--mx-space-2); box-sizing: border-box;
-      border-radius: var(--mx-radius-sm); color: var(--mx-text-muted); font-size: var(--mx-text-sm); cursor: pointer; white-space: nowrap;
+      border-radius: var(--mx-radius-full); color: var(--mx-text-muted); font-size: var(--mx-text-sm); cursor: pointer; white-space: nowrap;
       flex: none; -webkit-tap-highlight-color: transparent; scroll-snap-align: center;
       transition: background-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }

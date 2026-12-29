@@ -4,7 +4,7 @@ import { base, define, MxElement } from './base.js';
 /**
  * The isometric line work of the mod-x site, as a kit element: axis-aligned boxes on a hairline grid plane, drawn
  * back to front. Kinds: `solid` (line work on the surface), `plan` (dashed — not built yet), `accent` (the one
- * indigo element). Scenes are presets for empty states and panels; `iso()` renders any set of boxes.
+ * element in the brand colour). Scenes are presets for empty states and panels; `iso()` renders any set of boxes.
  */
 export interface IsoBox { x: number; y: number; z: number; w: number; d: number; h: number; kind?: 'solid' | 'plan' | 'accent' }
 
@@ -67,9 +67,9 @@ export const isoStyles = css`
   .solid polygon { fill: var(--mx-bg); stroke: var(--mx-text-faint); }
   .solid .t { fill: var(--mx-surface); }
   .plan polygon { fill: none; stroke: var(--mx-text-faint); stroke-dasharray: 3 3; }
-  .accent polygon { fill: var(--mx-accent); stroke: var(--mx-indigo-200); }
-  .accent .t { fill: var(--mx-indigo-400); }
-  .accent .r { fill: var(--mx-indigo-700); }
+  .accent polygon { fill: var(--mx-brand); stroke: var(--mx-ink); }
+  .accent .t { fill: var(--mx-lime-300); }
+  .accent .r { fill: var(--mx-lime-500); }
 `;
 
 /* ───────────── mx-illustration ───────────── */

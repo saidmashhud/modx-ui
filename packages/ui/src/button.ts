@@ -34,6 +34,7 @@ export class MxButton extends MxElement {
     solid: { type: Boolean, reflect: true },
     iconOnly: { type: Boolean, reflect: true, attribute: 'icon-only' },
     collapse: { type: Boolean, reflect: true },
+    arrow: { type: Boolean, reflect: true },
     hostLabel: { type: String, attribute: 'aria-label' },
     hostPressed: { type: String, attribute: 'aria-pressed' },
     expanded: { type: String, attribute: 'aria-expanded' },
@@ -74,6 +75,8 @@ export class MxButton extends MxElement {
   declare iconOnly: boolean;
   /** `icon-only` on phones: the text is hidden and stays the accessible name. */
   declare collapse: boolean;
+  /** A circle with an arrow after the button: the main step forward (one per screen). */
+  declare arrow: boolean;
 
   static shadowRootOptions = { ...MxElement.shadowRootOptions, delegatesFocus: true };
 
@@ -92,6 +95,7 @@ export class MxButton extends MxElement {
     this.solid = false;
     this.iconOnly = false;
     this.collapse = false;
+    this.arrow = false;
     this.formDisabled = false;
   }
 
@@ -103,7 +107,7 @@ export class MxButton extends MxElement {
     :host { display: inline-flex; --fg: var(--mx-text); }
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: var(--mx-space-2);
-      height: var(--mx-control-md); padding: 0 var(--mx-space-3); border-radius: var(--mx-radius-md);
+      height: var(--mx-control-md); padding: 0 var(--mx-space-4); border-radius: var(--mx-radius-full);
       border: 1px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--fg);
       font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); letter-spacing: 0.005em; white-space: nowrap;
       cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; width: 100%; position: relative;
@@ -116,7 +120,7 @@ export class MxButton extends MxElement {
 
     :host([variant='primary']) { --fg: var(--mx-on-accent); }
     :host([variant='primary']) button { background: var(--mx-accent); border-color: transparent; }
-    :host([variant='primary']) ::slotted(mx-kbd), :host([variant='danger'][solid]) ::slotted(mx-kbd) { --mx-kbd-bg: rgba(255, 255, 255, 0.16); --mx-kbd-border: transparent; --mx-kbd-text: inherit; }
+    :host([variant='primary']) ::slotted(mx-kbd), :host([variant='danger'][solid]) ::slotted(mx-kbd) { --mx-kbd-bg: color-mix(in srgb, currentColor 16%, transparent); --mx-kbd-border: transparent; --mx-kbd-text: inherit; }
     :host([variant='primary']) button:hover { background: var(--mx-accent-hover); }
     :host([variant='primary']) button:active { background: var(--mx-accent-pressed); }
 
@@ -135,12 +139,20 @@ export class MxButton extends MxElement {
     :host([variant='danger'][solid]) button { background: var(--mx-danger-fill); border-color: transparent; }
     :host([variant='danger'][solid]) button:hover { background: color-mix(in oklab, var(--mx-danger-fill) 88%, #000); }
 
-    :host([size='sm']) button { height: var(--mx-control-sm); padding: 0 var(--mx-space-2); font-size: var(--mx-text-sm); gap: var(--mx-space-1); }
-    :host([size='lg']) button { height: var(--mx-control-lg); padding: 0 var(--mx-space-4); }
+    :host([size='sm']) button { height: var(--mx-control-sm); padding: 0 var(--mx-space-3); font-size: var(--mx-text-sm); gap: var(--mx-space-1); }
+    :host([size='lg']) button { height: var(--mx-control-lg); padding: 0 var(--mx-space-5); }
     :host([size='xl']) button {
-      height: var(--mx-control-xl); padding: 0 var(--mx-space-8); font-size: var(--mx-text-lg); font-weight: var(--mx-weight-light);
-      text-transform: uppercase; letter-spacing: 0.02em; border-radius: var(--mx-radius-lg);
+      height: var(--mx-control-xl); padding: 0 var(--mx-space-8); font-size: var(--mx-text-lg); letter-spacing: -0.01em;
     }
+    /* arrow: a circle of the same colour touching the pill, for the one step forward on a page */
+    :host([arrow]) { --side: var(--mx-control-md); margin-inline-end: var(--side); }
+    :host([arrow][size='sm']) { --side: var(--mx-control-sm); }
+    :host([arrow][size='lg']) { --side: var(--mx-control-lg); }
+    :host([arrow][size='xl']) { --side: var(--mx-control-xl); }
+    .go { position: absolute; inset-block: -1px; inset-inline-start: 100%; width: var(--side); display: grid; place-items: center; border-radius: 50%; background: inherit; border: inherit; }
+    .go mx-icon { transition: transform var(--mx-duration-base) var(--mx-ease-out); }
+    button:hover .go mx-icon { transform: translate(2px, -2px); }
+    :host(:dir(rtl)) .go mx-icon { scale: -1 1; }
     .text { display: contents; }
     :host([icon-only]) button { padding: 0; width: var(--mx-control-md); }
     :host([icon-only][size='sm']) button { width: var(--mx-control-sm); }
@@ -194,6 +206,7 @@ export class MxButton extends MxElement {
       ${this.icon ? html`<mx-icon name=${this.icon}></mx-icon>` : nothing}
       <span class="text"><slot></slot></span>
       ${this.iconEnd ? html`<mx-icon name=${this.iconEnd}></mx-icon>` : nothing}
+      ${this.arrow ? html`<span class="go" aria-hidden="true"><mx-icon name="arrow-up-right"></mx-icon></span>` : nothing}
     </button>`;
   }
 }

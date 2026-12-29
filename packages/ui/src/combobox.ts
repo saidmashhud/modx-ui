@@ -71,7 +71,7 @@ const comboCss = css`
   .opt-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hint { color: var(--mx-text-muted); font-size: var(--mx-text-sm); }
   .tick { color: var(--mx-accent-text); display: inline-flex; }
-  .check { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--mx-border-strong); display: inline-grid; place-items: center; color: var(--mx-on-accent); }
+  .check { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--mx-border-strong); display: inline-grid; place-items: center; color: var(--mx-on-accent); }
   .check.on { background: var(--mx-accent); border-color: var(--mx-accent); }
   .empty { display: flex; align-items: center; justify-content: center; gap: var(--mx-space-2); padding: var(--mx-space-4) var(--mx-space-3);
     color: var(--mx-text-muted); font-size: var(--mx-text-md); }
