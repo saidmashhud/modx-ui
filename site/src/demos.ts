@@ -19,6 +19,7 @@ export const DEMOS: Record<string, Demo[]> = {
         <mx-button size="sm">Small</mx-button>
         <mx-button>Medium</mx-button>
         <mx-button size="lg" variant="primary">Large</mx-button>
+        <mx-button size="lg" variant="primary" arrow>Get started</mx-button>
         <mx-button icon="copy" icon-only label="Copy link"></mx-button>
         <mx-button loading>Saving</mx-button>
         <mx-button disabled>Disabled</mx-button>
