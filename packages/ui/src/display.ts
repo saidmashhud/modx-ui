@@ -1,5 +1,5 @@
 import { css, html, nothing, svg } from 'lit';
-import { base, define, MxElement, kitStrings, spinner } from './base.js';
+import { base, define, MxElement, kitFormat, kitStrings, spinner } from './base.js';
 import './illustration.js';
 import type { IsoScene } from './illustration.js';
 import './icons.js';
@@ -67,18 +67,23 @@ export function initialsColor(bg: string): string {
  * @tagname mx-avatar
  */
 export class MxAvatar extends MxElement {
-  static properties = { name: { type: String }, color: { type: String }, size: { type: Number } };
+  static properties = { name: { type: String }, color: { type: String }, size: { type: Number }, src: { type: String }, broken: { state: true } };
   /** Full name: initials and the accessible name. */
   declare name: string;
   /** Disc colour (CSS colour). */
   declare color: string;
   /** Diameter in px. */
   declare size: number;
+  /** Photo; until it loads, or if it cannot, the initials are shown. */
+  declare src: string;
+  declare broken: boolean;
   constructor() {
     super();
     this.name = '';
     this.color = '';
     this.size = 20;
+    this.src = '';
+    this.broken = false;
   }
   static styles = [base, css`
     :host { display: inline-flex; flex: none; }
@@ -86,8 +91,11 @@ export class MxAvatar extends MxElement {
       display: inline-flex; align-items: center; justify-content: center; border-radius: var(--mx-radius-full);
       color: var(--mx-gray-0); font-weight: var(--mx-weight-semibold); letter-spacing: 0.02em; line-height: 1;
     }
+    span { position: relative; overflow: hidden; }
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     span.empty { border: 1px dashed var(--mx-text-faint); color: var(--mx-text-faint); background: transparent; }
   `];
+  protected willUpdate(changed: Map<string, unknown>) { if (changed.has('src')) this.broken = false; }
   render() {
     const s = this.size;
     if (!this.name) {
@@ -95,10 +103,47 @@ export class MxAvatar extends MxElement {
     }
     const initials = this.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
     return html`<span style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.42)}px;background:${this.color || 'var(--mx-gray-600)'};color:${initialsColor(this.color)}"
-      role="img" aria-label=${this.name} title=${this.name}>${initials}</span>`;
+      role="img" aria-label=${this.name} title=${this.name}>${initials}${this.src && !this.broken ? html`<img src=${this.src} alt="" decoding="async" @error=${() => { this.broken = true; }} />` : nothing}</span>`;
   }
 }
 define('mx-avatar', MxAvatar);
+
+/**
+ * Overlapping avatars; past `max` the rest become "+3" (named "and 3 more").
+ *
+ * @tagname mx-avatar-group
+ */
+export class MxAvatarGroup extends MxElement {
+  static properties = { people: { attribute: false }, max: { type: Number }, size: { type: Number }, label: { type: String } };
+  /** `{ name, color?, src? }[]`. */
+  declare people: { name: string; color?: string; src?: string }[];
+  /** How many are drawn. */
+  declare max: number;
+  /** Diameter in px. */
+  declare size: number;
+  /** What the group is ("Watchers"). */
+  declare label: string;
+  constructor() {
+    super();
+    this.people = [];
+    this.max = 4;
+    this.size = 20;
+    this.label = '';
+  }
+  static styles = [base, css`
+    :host { display: inline-flex; }
+    ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+    li { display: flex; border-radius: var(--mx-radius-full); box-shadow: 0 0 0 2px var(--mx-avatar-ring, var(--mx-bg)); }
+    li + li { margin-inline-start: -6px; }
+    .rest { align-items: center; justify-content: center; padding: 0 5px; background: var(--mx-surface-active); color: var(--mx-text-secondary); font-size: var(--mx-text-xs); font-weight: var(--mx-weight-semibold); font-variant-numeric: tabular-nums; }
+  `];
+  render() {
+    const rest = this.people.length - this.max;
+    return html`<ul aria-label=${this.label || nothing}>${this.people.slice(0, this.max).map((p) => html`<li><mx-avatar name=${p.name} color=${p.color ?? ''} src=${p.src ?? ''} .size=${this.size}></mx-avatar></li>`)}
+      ${rest > 0 ? html`<li class="rest" style="height:${this.size}px;min-width:${this.size}px;box-sizing:border-box" title=${this.people.slice(this.max).map((p) => p.name).join(', ')}><span aria-hidden="true">+${rest}</span><span class="sr-only">${kitFormat(kitStrings.andMore, { n: rest })}</span></li>` : nothing}</ul>`;
+  }
+}
+define('mx-avatar-group', MxAvatarGroup);
 
 /* ───────────── mx-status-icon ───────────── */
 export type StatusKind = 'backlog' | 'todo' | 'in_progress' | 'in_review' | 'done' | 'canceled';
@@ -297,31 +342,41 @@ const SCENE_FOR: Record<string, IsoScene> = {
  * @slot action - A call to action (an mx-button).
  */
 export class MxEmpty extends MxElement {
-  static properties = { icon: { type: String }, heading: { type: String }, scene: { type: String } };
+  static properties = { icon: { type: String }, heading: { type: String }, scene: { type: String }, compact: { type: Boolean, reflect: true }, tone: { type: String, reflect: true } };
   /** Icon name; also picks the isometric scene. */
   declare icon: string;
   /** The heading. */
   declare heading: string;
   /** Scene override (stack, plan, columns, module), or `none` for the plain icon. */
   declare scene: IsoScene | 'none' | '';
+  /** For a card or a panel: the plain icon, less room. */
+  declare compact: boolean;
+  /** `danger`: something failed to load (put a "Try again" button in `action`). */
+  declare tone: '' | 'danger';
   constructor() {
     super();
     this.icon = 'cube';
     this.heading = '';
     this.scene = '';
+    this.compact = false;
+    this.tone = '';
   }
   static styles = [base, css`
     :host { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--mx-space-3);
       padding: var(--mx-space-12) var(--mx-space-6); text-align: center; color: var(--mx-text-muted); }
     .glyph { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--mx-border-strong);
       border-radius: var(--mx-radius-lg); color: var(--mx-accent-text); }
+    :host([compact]) { gap: var(--mx-space-2); padding: var(--mx-space-6) var(--mx-space-4); }
+    :host([compact]) .glyph { width: 32px; height: 32px; }
+    :host([compact]) h3 { font-size: var(--mx-text-lg); }
+    :host([tone='danger']) .glyph { color: var(--mx-danger-text); }
     mx-illustration { width: 120px; margin-bottom: var(--mx-space-2); }
     h3 { margin: 0; font: var(--mx-weight-semibold) var(--mx-text-xl) / 1.2 var(--mx-font-display); color: var(--mx-text); letter-spacing: var(--mx-tracking-title, -0.015em); text-wrap: balance; }
     p { margin: 0; text-wrap: pretty; max-width: 42ch; font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
   `];
   render() {
-    const scene = this.scene === 'none' ? null : (this.scene || SCENE_FOR[this.icon] || 'stack');
-    return html`${scene ? html`<mx-illustration scene=${scene}></mx-illustration>` : html`<span class="glyph"><mx-icon name=${this.icon} size="22"></mx-icon></span>`}
+    const scene = this.scene === 'none' || this.compact || this.tone ? null : (this.scene || SCENE_FOR[this.icon] || 'stack');
+    return html`${scene ? html`<mx-illustration scene=${scene}></mx-illustration>` : html`<span class="glyph"><mx-icon name=${this.tone && this.icon === 'cube' ? 'alert' : this.icon} size=${this.compact ? 16 : 22}></mx-icon></span>`}
       <h3>${this.heading}</h3><p><slot></slot></p><slot name="action"></slot>`;
   }
 }
@@ -380,7 +435,7 @@ define('mx-empty', MxEmpty);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'mx-kbd': MxKbd; 'mx-avatar': MxAvatar; 'mx-status-icon': MxStatusIcon; 'mx-priority-icon': MxPriorityIcon;
+    'mx-kbd': MxKbd; 'mx-avatar': MxAvatar; 'mx-avatar-group': MxAvatarGroup; 'mx-status-icon': MxStatusIcon; 'mx-priority-icon': MxPriorityIcon;
     'mx-chip': MxChip; 'mx-spinner': MxSpinner; 'mx-empty': MxEmpty; 'mx-stat': MxStat;
   }
 }

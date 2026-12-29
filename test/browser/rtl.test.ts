@@ -82,7 +82,7 @@ describe('components in RTL', () => {
     const el = root.querySelector<MxToastRegion>('mx-toast-region')!;
     el.toasts = [{ id: 1, message: 'تم الحفظ', tone: 'success' }];
     await settle();
-    expect(el.getBoundingClientRect().left).toBeLessThan(40);
+    expect(el.shadowRoot!.querySelector('.list')!.getBoundingClientRect().left).toBeLessThan(40);
   });
 
   it('mx-switch: the thumb ends on the left when on', async () => {

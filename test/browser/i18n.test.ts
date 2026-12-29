@@ -51,7 +51,7 @@ describe('setKitStrings on a running page', () => {
     setKitStrings({ locale: 'ru-RU', weekStart: 1 });
     await settle();
     expect(shadow(dp, 'th').textContent!.toLowerCase()).toBe('пн'); /* WebKit's ICU capitalises it */
-    expect(shadow(dp, '.top b').textContent).toBe('ноябрь 2026 г.');
+    expect(shadow(dp, '.top b').textContent).toBe('Ноябрь 2026');
   });
 
   it('onKitStrings tells app code, and unsubscribes', async () => {

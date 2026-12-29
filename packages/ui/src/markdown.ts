@@ -1,5 +1,5 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { base, define, MxElement } from './base.js';
+import { base, define, MxElement, kitStrings } from './base.js';
 
 /**
  * Safe Markdown → Lit templates. No innerHTML anywhere: every text run is a text node, so user content can't inject markup.
@@ -202,11 +202,13 @@ export class MxMarkdown extends MxElement {
   }
 
   static styles = [base, css`
-    :host { display: block; font-size: var(--mx-text-base); line-height: 1.6; color: var(--mx-text-secondary); overflow-wrap: anywhere; }
+    :host { display: block; font-size: var(--mx-text-base); line-height: 1.6; color: var(--mx-text-secondary); overflow-wrap: break-word; }
     p, ul, ol, blockquote, pre, h1, h2, h3 { margin: 0 0 0.6em; }
     :last-child { margin-bottom: 0; }
     h1, h2, h3 { font-family: var(--mx-font-display); color: var(--mx-text); letter-spacing: -0.01em; line-height: 1.3; }
     h1 { font-size: var(--mx-text-xl); } h2 { font-size: var(--mx-text-lg); } h3 { font-size: var(--mx-text-base); }
+    /* a heading stands closer to its own text than to what came before */
+    * + h1, * + h2, * + h3 { margin-top: 1.4em; }
     ul, ol { padding-inline-start: 1.4em; }
     li + li { margin-top: 0.15em; }
     blockquote { padding-inline-start: var(--mx-space-3); border-inline-start: 2px solid var(--mx-border-strong); color: var(--mx-text-muted); }
@@ -280,7 +282,7 @@ export class MxMarkdown extends MxElement {
           return html`<div class="callout" data-type=${c[1]!.toLowerCase()}><p class="callout-title">${renderInline(c[2] || c[1]!, r)}</p>${body.trim() ? html`<div>${parseBlocks(body).map((x) => x.kind === 'p' ? html`<p>${renderInline(x.text, r)}</p>` : x.kind === 'ul' || x.kind === 'ol' ? html`<ul>${x.items.map((i) => listItem(i, r))}</ul>` : html`<p>${renderInline('text' in x ? x.text : '', r)}</p>`)}</div>` : nothing}</div>`;
         }
         case 'code': return (b.lang && r.fence?.(b.lang, b.text)) || html`<pre><code>${b.text}</code></pre>`;
-        case 'table': return html`<div class="table" role="region" tabindex="0"><table>
+        case 'table': return html`<div class="table" role="region" tabindex="0" aria-label=${b.head.filter(Boolean).slice(0, 3).join(', ') || kitStrings.table}><table>
           <thead><tr>${b.head.map((c, k) => html`<th class=${cellClass(b.align[k], c)}>${renderInline(c, r)}</th>`)}</tr></thead>
           <tbody>${b.rows.map((row) => html`<tr>${row.map((c, k) => html`<td class=${cellClass(b.align[k], c)}>${renderInline(c, r)}</td>`)}</tr>`)}</tbody>
         </table></div>`;

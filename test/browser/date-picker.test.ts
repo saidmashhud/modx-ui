@@ -109,7 +109,11 @@ describe('mx-date-picker (day)', () => {
     const typed = shadow<HTMLInputElement>(el, '.typed');
     await userEvent.click(typed);
     await userEvent.keyboard('13/45/2026');
+    expect(typed.getAttribute('aria-invalid')).toBe('false'); /* not while typing */
+    await userEvent.keyboard('{Enter}');
+    await settle();
     expect(typed.getAttribute('aria-invalid')).toBe('true');
+    expect(shadow(el, '.bad-date').textContent).toContain('mm/dd/yyyy');
   });
 
   it('in a form: submits YYYY-MM-DD, required blocks submit, reset returns to the attribute', async () => {

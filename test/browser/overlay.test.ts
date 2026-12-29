@@ -127,7 +127,7 @@ describe('mx-command-list', () => {
 
   it('keeps DOM focus in the search box and moves the active option (aria-activedescendant) with ↑ ↓ Home End', async () => {
     const { el, input, options } = await list();
-    const activeOpt = () => options().find((o) => o.getAttribute('aria-selected') === 'true');
+    const activeOpt = () => options().find((o) => o.classList.contains('active'));
     expect(input.getAttribute('aria-activedescendant')).toBe(options()[0]!.id);
     await userEvent.keyboard('{ArrowDown}');
     expect(activeOpt()!.textContent).toContain('Change status');
@@ -155,17 +155,22 @@ describe('mx-command-list', () => {
     expect(picked).not.toHaveBeenCalled();
   });
 
-  it('aria-selected is the active option, aria-checked the chosen ones (multiple)', async () => {
+  it('multiple: aria-checked marks the chosen options, the active one is only pointed at; Reset clears them', async () => {
     const { el, options } = await list(true);
     el.selected = ['b'];
     await settle();
-    expect(options()[0]!.getAttribute('aria-selected')).toBe('true');
+    expect(shadow(el, 'input').getAttribute('aria-activedescendant')).toBe(options()[0]!.id);
+    expect(options()[0]!.hasAttribute('aria-selected')).toBe(false);
     expect(options()[0]!.getAttribute('aria-checked')).toBe('false');
     expect(options()[1]!.getAttribute('aria-checked')).toBe('true');
-    expect(options()[1]!.getAttribute('aria-selected')).toBe('false');
     await userEvent.keyboard('{Enter}');
     expect(el.selected).toEqual(['b', 'a']);
     expect(shadow(el, '[role="listbox"]').getAttribute('aria-multiselectable')).toBe('true');
+    const picked = vi.fn();
+    el.addEventListener('mx-select', (e) => picked((e as CustomEvent).detail));
+    await userEvent.click(shadow(el, '.bar button'));
+    expect(picked).toHaveBeenCalledWith({ value: '', selected: [] });
+    expect(el.selected).toEqual([]);
   });
 
   it('filters by typing; Esc emits mx-dismiss', async () => {
@@ -212,8 +217,9 @@ describe('mx-tooltip', () => {
     const { el } = await mount<MxTooltip>('<mx-tooltip content="Archive" shortcut="E"><mx-button label="Archive" icon="trash"></mx-button></mx-tooltip>');
     const b = el.querySelector('mx-button')!;
     await settle();
-    expect(b.getAttribute('aria-description')).toBe('Archive (E)');
-    expect(shadow(b, 'button').getAttribute('aria-description')).toBe('Archive (E)');
+    /* the button is already called Archive: only the key is added */
+    expect(b.getAttribute('aria-description')).toBe('E');
+    expect(shadow(b, 'button').getAttribute('aria-description')).toBe('E');
     const tip = shadow(el, '.tip');
     b.focus();
     await until(() => tip.matches(':popover-open'), 2000);
@@ -255,7 +261,7 @@ describe('mx-toast-region', () => {
     ];
     await settle();
     expect(shadow(el, '[role="status"]').getAttribute('aria-live')).toBe('polite');
-    const r = el.getBoundingClientRect();
+    const r = shadow(el, '.list').getBoundingClientRect();
     expect(window.innerWidth - r.right).toBeLessThan(40);
     const onAction = vi.fn();
     const onDismiss = vi.fn();

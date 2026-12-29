@@ -2,6 +2,55 @@
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-29
+
+Dialogs, menus, the calendar, hints and toasts.
+
+**Changes to make when upgrading**
+
+- `mx-command-list`: `aria-selected` marks the chosen option (it was the highlighted one); the highlight is the class
+  `active` and `aria-activedescendant`.
+- `mx-toast-region` is `display: contents`; its list is in the top layer. Measure or place the list, not the host.
+- An unknown icon name draws a dashed square, not a plus.
+- `mx-nav-item`: the count is quiet; the current page has a bar.
+
+**Dialogs**
+
+- New `confirmDialog()` and `promptDialog()`: promises in place of `window.confirm()` and `prompt()`. A dangerous question
+  starts on Cancel. They open over another dialog too.
+- `mx-dialog`, `mx-drawer`: `description`, `padded`, `dirty` (asks before losing what was typed), cancelable
+  `mx-request-close`. The title is 16px and stands out; a dialog at the top never runs past the window.
+- `mx-dialog compact`: a bottom sheet on phones. Sheets close when pulled down by the handle. The main button takes the
+  width, × is 44px.
+
+**Menus** (`mx-popover`, `mx-command-list`, `openPicker()`)
+
+- Items take `danger`, `separator` and nested `items` (opened in place, with a way back). `heading` and `onBack` for steps.
+- The highlight skips what cannot be picked. Typed text is marked in the results. Multiple choice has Reset, and Done on
+  phones.
+- A menu grows out of its anchor on whichever side it lands, and stays with it while the page scrolls.
+
+**Calendar**
+
+- Leaving the typed date keeps it; one that cannot be read is explained. The month heading opens the months. Today is a dot.
+- On phones: 44px days and quick buttons (today, tomorrow, in a week).
+- Month names are nominative with one capital in every language ("Декабрь 2026"). New `capitalizeFirst()`.
+
+**The rest**
+
+- `mx-tooltip`: the pointer can move onto it, long text wraps, the next one opens at once, a text that repeats the name is
+  not read twice.
+- `mx-toast-region`: over dialogs, a named region, `warning` tone, `mx-toast-hold` to stop the clock, the newest four, focus
+  returns after ×.
+- New `mx-avatar-group`; `mx-avatar src`. `mx-breadcrumbs` folds a long trail. `mx-empty compact`, `tone="danger"`.
+- Icons: `chevron-up`, `map`, `pin`, `calendar-check`, `lightbulb`, `flow`, `book`, `folder`.
+- `mx-markdown`: headings stand closer to their text, tables are named, words are not cut in half.
+- Forced colors: menus, dialogs and toasts have an edge.
+
+**Fixed**
+
+- `mx-button collapse` pushed its icon out of the button on phones (0.6.0).
+
 ## 0.6.0 — 2026-12-29
 
 Contrast, one look for every field, a display face with Cyrillic.

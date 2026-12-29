@@ -174,6 +174,26 @@ export const DEMOS: Record<string, Demo[]> = {
   ],
   'mx-dialog': [
     {
+      title: 'confirmDialog(), promptDialog()',
+      note: 'Questions without window.confirm(): a promise, a sheet on phones. A dangerous one starts on Cancel.',
+      html: `
+        <mx-button id="ask-delete" variant="danger" icon="trash">Delete project</mx-button>
+        <mx-button id="ask-name" icon="edit">Rename</mx-button>
+        <output id="ask-out" style="color:var(--mx-text-muted);font-size:var(--mx-text-sm)"></output>`,
+      js: `
+        import { confirmDialog, promptDialog } from '@saidmashhud/modx-ui';
+
+        const out = document.querySelector('#ask-out');
+        document.querySelector('#ask-delete').addEventListener('click', async () => {
+          const yes = await confirmDialog({ heading: 'Delete the project?', message: 'Its 12 issues go too.', confirm: 'Delete', danger: true });
+          out.textContent = yes ? 'Deleted' : 'Kept';
+        });
+        document.querySelector('#ask-name').addEventListener('click', async () => {
+          const name = await promptDialog({ heading: 'Rename project', label: 'Name', value: 'Mobile app', required: true });
+          out.textContent = name === null ? 'Not renamed' : 'Now: ' + name;
+        });`,
+    },
+    {
       title: 'Modal',
       note: 'Esc, ×, or a click on the backdrop close it; a text selection dragged out of it does not. Focus comes back to the button.',
       html: `
@@ -226,6 +246,8 @@ export const DEMOS: Record<string, Demo[]> = {
           { value: 'status', label: 'Change status', group: 'Issue', icon: 'cycle', shortcut: ['S'] },
           { value: 'label', label: 'Add label', group: 'Issue', icon: 'tag', shortcut: ['L'] },
           { value: 'copy', label: 'Copy link', group: 'Issue', icon: 'link', shortcut: ['⌘', '⇧', ','] },
+          { value: 'move', label: 'Move to…', group: 'Issue', icon: 'folder', items: [{ value: 'design', label: 'Design' }, { value: 'web', label: 'Web' }] },
+          { value: 'delete', label: 'Delete', group: 'Issue', icon: 'trash', danger: true, separator: true },
           { value: 'theme', label: 'Switch theme', group: 'Settings', icon: 'moon' },
           { value: 'keys', label: 'Keyboard shortcuts', group: 'Settings', icon: 'keyboard', shortcut: ['?'] },
         ];
@@ -250,7 +272,7 @@ export const DEMOS: Record<string, Demo[]> = {
   'mx-tooltip': [
     {
       title: 'Names for icon buttons',
-      note: 'Hover or focus. The text becomes the trigger’s aria-description; Esc hides it without moving focus.',
+      note: 'Hover or focus; the pointer can move onto it, and the next one along opens at once. The text becomes the trigger’s aria-description unless it only repeats the name; Esc hides it without moving focus.',
       html: `
         <mx-tooltip content="Archive" shortcut="E"><mx-button variant="ghost" icon="inbox" icon-only label="Archive"></mx-button></mx-tooltip>
         <mx-tooltip content="Copy link" shortcut="⌘ ⇧ ,"><mx-button variant="ghost" icon="link" icon-only label="Copy link"></mx-button></mx-tooltip>
@@ -272,8 +294,11 @@ export const DEMOS: Record<string, Demo[]> = {
         const add = (message, tone, action) => {
           const t = { id: ++id, message, tone, action };
           region.toasts = [...region.toasts, t];
-          setTimeout(() => { region.toasts = region.toasts.filter((x) => x !== t); }, 5000);
+          const leave = () => { if (held) setTimeout(leave, 1000); else region.toasts = region.toasts.filter((x) => x !== t); };
+          setTimeout(leave, tone === 'danger' ? 10000 : 5000);
         };
+        let held = false; /* the pointer or the focus is on a toast: wait */
+        region.addEventListener('mx-toast-hold', (e) => { held = e.detail; });
         region.addEventListener('mx-toast-dismiss', (e) => { region.toasts = region.toasts.filter((t) => t.id !== e.detail); });
         region.addEventListener('mx-toast-action', (e) => { region.toasts = region.toasts.filter((t) => t.id !== e.detail); add('Restored', 'success'); });
         document.querySelector('#toast-info').addEventListener('click', () => add('Issue archived', 'info', { label: 'Undo' }));
@@ -300,6 +325,18 @@ export const DEMOS: Record<string, Demo[]> = {
       note: 'The back button goes to the parent; on phones only it remains. Chevrons point the reading way in RTL.',
       html: `<mx-breadcrumbs id="crumbs" current="ENG-142"></mx-breadcrumbs>`,
       js: `document.querySelector('#crumbs').items = [{ label: 'Engineering', href: '#eng' }, { label: 'Mobile app', href: '#mobile' }];`,
+    },
+  ],
+  'mx-avatar-group': [
+    {
+      title: 'People on a task',
+      note: 'Past `max` the rest are counted; screen readers hear "and 2 more".',
+      html: `<mx-avatar-group id="people" label="Watchers"></mx-avatar-group>`,
+      js: `
+        document.querySelector('#people').people = [
+          { name: 'Ada Byron', color: '#4743ff' }, { name: 'Alan Turing', color: '#c2410c' }, { name: 'Grace Hopper', color: '#0f766e' },
+          { name: 'Emmy Noether', color: '#9333ea' }, { name: 'Max Born' }, { name: 'Kurt Godel' },
+        ];`,
     },
   ],
   'mx-avatar': [

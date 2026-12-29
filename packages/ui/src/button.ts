@@ -150,7 +150,7 @@ export class MxButton extends MxElement {
       :host([collapse]) button { padding: 0; width: var(--mx-control-md); }
       :host([collapse][size='sm']) button { width: var(--mx-control-sm); }
       /* clipped, not display: none: the text keeps naming the button */
-      :host([collapse]) .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      :host([collapse]) .text { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     }
 
     /* Touch: the hit area grows to at least 44 × 44 px around small buttons without changing how they look. */

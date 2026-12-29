@@ -3,6 +3,12 @@ import { base, define, MxElement } from './base.js';
 
 /** 16×16 line icons, 1.5px stroke — echoes the wireframe line-work of the source illustrations. */
 export const ICONS: Record<string, SVGTemplateResult> = {
+  'chevron-up': svg`<path d="m4.5 9.5 3.5-3.5 3.5 3.5"/>`,
+  map: svg`<path d="M2.25 4 6 2.5l4 1.5 3.75-1.5v9.5L10 13.5 6 12l-3.75 1.5z"/><path d="M6 2.5V12M10 4v9.5"/>`,
+  pin: svg`<path d="M8 14s4.5-4 4.5-7.4a4.5 4.5 0 0 0-9 0C3.5 10 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/>`,
+  'calendar-check': svg`<rect x="2.5" y="3.25" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5M6 9.75l1.4 1.4L10.25 8.5"/>`,
+  lightbulb: svg`<path d="M6 11.25h4M6.5 13.5h3M5.9 9.5a4.1 4.1 0 1 1 4.2 0c-.25.25-.35.75-.35 1.75h-3.5c0-1-.1-1.5-.35-1.75z"/>`,
+  flow: svg`<rect x="1.75" y="6.25" width="4" height="3.5" rx="1"/><rect x="10.25" y="2.25" width="4" height="3.5" rx="1"/><rect x="10.25" y="10.25" width="4" height="3.5" rx="1"/><path d="M5.75 8H8M10.25 4H9a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1.25"/>`,
   plus: svg`<path d="M8 3v10M3 8h10"/>`,
   search: svg`<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/>`,
   x: svg`<path d="m4 4 8 8M12 4l-8 8"/>`,
@@ -41,6 +47,7 @@ export const ICONS: Record<string, SVGTemplateResult> = {
   wifi_off: svg`<path d="m2.5 2.5 11 11M5.5 8.5a3.75 3.75 0 0 1 2-.9M2.75 6a7.5 7.5 0 0 1 2.4-1.5M10.25 7.75c.3.2.55.45.8.75M8 4.5a7.5 7.5 0 0 1 5.25 1.5"/><circle cx="8" cy="11.75" r=".75" fill="currentColor"/>`,
   lock: svg`<rect x="3.25" y="7" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>`,
   paperclip: svg`<path d="m12.5 7.5-4.75 4.75a2.75 2.75 0 0 1-3.9-3.9L8.6 3.6a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3L9.5 5.3"/>`,
+  folder: svg`<path d="M2.25 4.25a1 1 0 0 1 1-1h3l1.5 1.75h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1z"/>`,
   book: svg`<path d="M2.75 3.5c1.75-.65 3.5-.45 5.25.75 1.75-1.2 3.5-1.4 5.25-.75v9c-1.75-.65-3.5-.45-5.25.75-1.75-1.2-3.5-1.4-5.25-.75z"/><path d="M8 4.25v9"/>`,
   file: svg`<path d="M4 1.75h5l3 3v9.5H4z"/><path d="M9 1.75v3h3"/>`,
   upload: svg`<path d="M8 10.75v-8M4.75 5.75 8 2.5l3.25 3.25M3 13.5h10"/>`,
@@ -89,6 +96,9 @@ export type IconName = keyof typeof ICONS;
 /** Icons that point along the inline direction ("back", "next", undo / redo): mirrored in right-to-left contexts. */
 export const DIRECTIONAL_ICONS: ReadonlySet<string> = new Set(['chevron-left', 'chevron-right', 'arrow-left', 'arrow-up-right', 'undo', 'redo']);
 
+/** Drawn for a name that is not in `ICONS`, so a typo is seen and is not taken for "add". */
+const UNKNOWN = svg`<rect x="3" y="3" width="10" height="10" rx="2" stroke-dasharray="2 2"/>`;
+
 /**
  * A 16 px line icon from `ICONS`. Decorative unless `label` is set (then `role="img"` with that name). Directional
  * icons (`DIRECTIONAL_ICONS`) are mirrored under `dir="rtl"`; `no-mirror` keeps one as drawn.
@@ -104,7 +114,7 @@ export class MxIcon extends MxElement {
     label: { type: String },
     noMirror: { type: Boolean, attribute: 'no-mirror' },
   };
-  /** Name of the glyph in `ICONS` (unknown names draw "plus"). */
+  /** Name of the glyph in `ICONS` (an unknown name draws a dashed square). */
   declare name: string;
   /** Width and height in px. */
   declare size: number;
@@ -128,7 +138,7 @@ export class MxIcon extends MxElement {
   `];
 
   render() {
-    const glyph = ICONS[this.name] ?? ICONS.plus;
+    const glyph = ICONS[this.name] ?? UNKNOWN;
     const mirror = DIRECTIONAL_ICONS.has(this.name) && !this.noMirror;
     return html`<svg part="svg" class=${mirror ? 'mirror' : ''} width=${this.size} height=${this.size} viewBox="0 0 16 16" role=${this.label ? 'img' : 'presentation'}
       aria-label=${this.label || nothing} aria-hidden=${this.label ? 'false' : 'true'}>${glyph}</svg>`;
