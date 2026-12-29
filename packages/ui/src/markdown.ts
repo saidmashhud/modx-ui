@@ -214,13 +214,13 @@ export class MxMarkdown extends MxElement {
     pre { padding: var(--mx-space-3); border-radius: var(--mx-radius-md); background: var(--mx-bg-sunken); border: 1px solid var(--mx-border); overflow-x: auto; }
     pre code { padding: 0; background: none; font-size: var(--mx-text-sm); font-weight: var(--mx-weight-regular); white-space: pre; }
     strong { color: var(--mx-text); font-weight: var(--mx-weight-semibold); }
-    a { color: var(--mx-accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+    a { color: var(--mx-accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
     a:hover { text-decoration-color: currentColor; }
     a.mention, a.ref { text-decoration: none; }
     a.wiki { text-decoration-style: solid; }
     a.wiki.missing { color: var(--mx-text-muted); text-decoration-style: dashed; }
     a:focus-visible { box-shadow: var(--mx-focus-ring); border-radius: 2px; }
-    a.mention, a.ref { padding: 0 4px; border-radius: var(--mx-radius-sm); background: color-mix(in srgb, var(--mx-accent) 16%, transparent); font-weight: var(--mx-weight-medium); }
+    a.mention, a.ref { padding: 0 4px; border-radius: var(--mx-radius-sm); background: color-mix(in oklab, var(--mx-accent) 16%, transparent); font-weight: var(--mx-weight-medium); }
     a.ref { font-variant-numeric: tabular-nums; }
     .empty { color: var(--mx-text-muted); }
     img.md-img { display: block; max-width: 100%; height: auto; margin: 0.4em 0; border-radius: var(--mx-radius-md); border: 1px solid var(--mx-border); }
@@ -230,8 +230,9 @@ export class MxMarkdown extends MxElement {
     li.task .box { flex: none; width: 1em; height: 1em; border: 1.5px solid var(--mx-border-strong); border-radius: 4px; display: inline-grid; place-items: center; font-size: 0.75em; line-height: 1; transform: translateY(0.1em); }
     li.task.done .box { background: var(--mx-accent); border-color: var(--mx-accent); color: var(--mx-bg, #fff); }
     li.task.done { color: var(--mx-text-muted); }
-    .callout { margin: 0 0 0.9em; padding: var(--mx-space-3); border-radius: var(--mx-radius-md); background: color-mix(in srgb, var(--mx-accent) 9%, transparent); }
-    .callout[data-type='warning'], .callout[data-type='caution'], .callout[data-type='danger'] { background: color-mix(in srgb, var(--mx-danger, #d33) 10%, transparent); }
+    .callout { margin: 0 0 0.9em; padding: var(--mx-space-3); border-radius: var(--mx-radius-md); background: color-mix(in oklab, var(--mx-accent) 9%, transparent); }
+    .callout[data-type='warning'], .callout[data-type='caution'] { background: var(--mx-warning-subtle); }
+    .callout[data-type='danger'] { background: var(--mx-danger-subtle); }
     .callout-title { font-weight: var(--mx-weight-semibold); color: var(--mx-text); margin-bottom: 0.3em; }
     .callout > div > :last-child { margin-bottom: 0; }
     .table { margin: 0 0 0.9em; overflow-x: auto; border: 1px solid var(--mx-border); border-radius: var(--mx-radius-md); }

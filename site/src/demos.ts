@@ -10,7 +10,8 @@ export const DEMOS: Record<string, Demo[]> = {
         <mx-button variant="primary" icon="plus">New issue</mx-button>
         <mx-button>Cancel</mx-button>
         <mx-button variant="ghost" icon="filter">Filter</mx-button>
-        <mx-button variant="danger" icon="trash">Delete</mx-button>`,
+        <mx-button variant="danger" icon="trash">Delete</mx-button>
+        <mx-button variant="danger" solid>Delete for good</mx-button>`,
     },
     {
       title: 'Sizes, icons, states',
@@ -21,7 +22,7 @@ export const DEMOS: Record<string, Demo[]> = {
         <mx-button icon="copy" icon-only label="Copy link"></mx-button>
         <mx-button loading>Saving</mx-button>
         <mx-button disabled>Disabled</mx-button>
-        <mx-button id="pin" icon="target" pressed>Pinned</mx-button>`,
+        <mx-button id="pin" icon="target" toggle pressed>Pinned</mx-button>`,
       js: `
         const pin = document.querySelector('#pin');
         pin.addEventListener('click', () => { pin.pressed = !pin.pressed; });`,
@@ -61,6 +62,15 @@ export const DEMOS: Record<string, Demo[]> = {
     { title: 'Shortcuts', html: `<span>Open the command menu with <mx-kbd>⌘</mx-kbd> <mx-kbd>K</mx-kbd>, archive with <mx-kbd>E</mx-kbd>.</span>` },
   ],
   'mx-input': [
+    {
+      title: 'Hints, units, passwords',
+      note: 'An error takes the place of the hint. A required field says it is empty after you change and leave it.',
+      layout: 'column',
+      html: `
+        <mx-input label="Name" hint="As in the passport" required></mx-input>
+        <mx-input label="Weight" unit="kg" inputmode="decimal" value="12" clearable></mx-input>
+        <mx-input label="Password" type="password" value="correct horse"></mx-input>`,
+    },
     {
       title: 'Fields',
       layout: 'column',

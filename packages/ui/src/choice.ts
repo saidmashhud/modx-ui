@@ -11,9 +11,9 @@ const choiceCss = css`
   .row:focus-visible { outline: none; box-shadow: none; }
   .row:focus-visible .mark { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
   .mark { position: relative; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-block-start: calc((1lh - 16px) / 2);
-    border: 1px solid var(--mx-border-strong); background: var(--mx-surface); color: var(--mx-on-accent);
-    transition: background-color var(--mx-duration-fast) var(--mx-ease-out), border-color var(--mx-duration-fast) var(--mx-ease-out); }
-  .row:hover .mark { border-color: var(--mx-text-faint); }
+    border: 1px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--mx-on-accent);
+    transition: background-color var(--mx-duration-color) var(--mx-ease-out), border-color var(--mx-duration-color) var(--mx-ease-out); }
+  .row:hover .mark { border-color: var(--mx-text-muted); }
   .label:empty { display: none; }
   :host([disabled]) .row, .row[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
   /* touch: the whole row is at least 44 px tall without changing the look */
@@ -173,7 +173,7 @@ export class MxRadio extends MxElement {
     .mark { border-radius: 50%; }
     .mark::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mx-on-accent); transform: scale(0);
       transition: transform var(--mx-duration-fast) var(--mx-ease-out); }
-    :host([checked]) .mark { background: var(--mx-accent); border-color: var(--mx-accent); }
+    :host([checked]) .mark { background: var(--mx-accent); border-color: var(--mx-accent); box-shadow: inset 0 0 0 1px var(--mx-accent-edge); }
     :host([checked]) .mark::after { transform: none; }
   `];
 

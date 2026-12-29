@@ -189,10 +189,12 @@ export class MxAlert extends MxElement {
     :host([tone='warning']) { --tone: var(--mx-warning); }
     :host([tone='danger']) { --tone: var(--mx-danger); }
     .box { display: flex; align-items: flex-start; gap: var(--mx-space-3); padding: var(--mx-space-3) var(--mx-space-3) var(--mx-space-3) var(--mx-space-4);
-      border-radius: var(--mx-radius-lg); border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--mx-border));
-      background: color-mix(in srgb, var(--tone) 9%, var(--mx-surface)); color: var(--mx-text); font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
-    .ic { display: inline-flex; flex: none; margin-block-start: 2px; color: var(--tone); }
-    :host([tone='info']) .ic, :host(:not([tone])) .ic { color: var(--mx-accent-text); }
+      border-radius: var(--mx-radius-lg); border: 1px solid color-mix(in oklab, var(--tone) 35%, var(--mx-border));
+      background: color-mix(in oklab, var(--tone) 9%, var(--mx-surface)); color: var(--mx-text); font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
+    .ic { display: inline-flex; flex: none; margin-block-start: 2px; color: var(--mx-accent-text); }
+    :host([tone='success']) .ic { color: var(--mx-success-text); }
+    :host([tone='warning']) .ic { color: var(--mx-warning-text); }
+    :host([tone='danger']) .ic { color: var(--mx-danger-text); }
     .body { flex: 1; min-width: 0; display: grid; gap: 2px; }
     h4 { margin: 0; font-size: var(--mx-text-md); font-weight: var(--mx-weight-semibold); }
     .msg { color: var(--mx-text-secondary); }
@@ -287,7 +289,7 @@ export class MxBadge extends MxElement {
     .b { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px;
       border-radius: var(--mx-radius-full); background: var(--mx-accent); color: var(--mx-on-accent);
       font: var(--mx-weight-semibold) var(--mx-text-xs) / 1 var(--mx-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    :host([tone='danger']) .b { background: var(--mx-danger); color: var(--mx-bg); }
+    :host([tone='danger']) .b { background: var(--mx-danger-fill); color: var(--mx-on-danger); }
     :host([tone='neutral']) .b { background: var(--mx-surface-active); color: var(--mx-text-secondary); box-shadow: inset 0 0 0 1px var(--mx-border-strong); }
     :host([dot]) .b { min-width: 0; width: 8px; height: 8px; padding: 0; }
     .wrap.on .b { position: absolute; top: 0; inset-inline-end: 0; transform: translate(40%, -40%); box-shadow: 0 0 0 2px var(--mx-bg); }
@@ -427,7 +429,7 @@ export class MxSyncIndicator extends MxElement {
     :host([state='queued']) .dot { background: var(--mx-warning); }
     :host([state='offline']) .dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--mx-text-faint); }
     .spinner { width: 10px; height: 10px; color: var(--mx-accent-text); }
-    :host([state='error']) { color: var(--mx-danger); }
+    :host([state='error']) { color: var(--mx-danger-text); }
     .text { font-variant-numeric: tabular-nums; }
     :host([compact]) .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `];

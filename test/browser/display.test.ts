@@ -23,7 +23,7 @@ describe('display components', () => {
     const onClick = vi.fn();
     el.addEventListener('mx-remove', onRemove);
     el.addEventListener('click', onClick);
-    await userEvent.click(shadow(el, 'button'));
+    await userEvent.click(shadow(el, '[part="remove"]'));
     expect(onRemove).toHaveBeenCalledTimes(1);
     expect(onClick).not.toHaveBeenCalled();
   });

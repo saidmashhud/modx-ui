@@ -17,6 +17,7 @@ export const base = css`
   }
   button { font: inherit; color: inherit; }
   /* The transparent outline is invisible until forced colors (Windows high contrast) drop box-shadows and paint it. */
+  ::selection { background: color-mix(in oklab, var(--mx-accent) 38%, transparent); }
   :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -118,6 +119,8 @@ export const kitStrings = {
   locale: 'en-US', weekStart: 0 as number,
   /** Validation message of a `required` control left empty (form-associated mx-input / mx-select / mx-date-picker / mx-switch). */
   valueMissing: 'Please fill out this field.',
+  /** The show-text button of `mx-input type="password"`. */
+  showPassword: 'Show password',
   select: 'Select…', pickDate: 'Pick a date', today: 'Today', clear: 'Clear', prevMonth: 'Previous month', nextMonth: 'Next month',
   /** mx-date-picker mode="month". */
   pickMonth: 'Pick a month', thisMonth: 'This month', prevYear: 'Previous year', nextYear: 'Next year',

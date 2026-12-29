@@ -170,9 +170,9 @@ export class MxFileDrop extends MxElement {
     .field { display: grid; gap: 6px; }
     .lbl { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
     .zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--mx-space-2); padding: var(--mx-space-6) var(--mx-space-4);
-      border: 1px dashed var(--mx-border-strong); border-radius: var(--mx-radius-lg); background: var(--mx-bg-sunken); text-align: center;
+      border: 1px dashed var(--mx-border-control); border-radius: var(--mx-radius-lg); background: var(--mx-bg-sunken); text-align: center;
       color: var(--mx-text-muted); font-size: var(--mx-text-md); cursor: pointer;
-      transition: border-color var(--mx-duration-fast) var(--mx-ease-out), background-color var(--mx-duration-fast) var(--mx-ease-out); }
+      transition: border-color var(--mx-duration-color) var(--mx-ease-out), background-color var(--mx-duration-color) var(--mx-ease-out); }
     .zone:hover { border-color: var(--mx-text-faint); }
     .zone.drag { border-color: var(--mx-accent); border-style: solid; background: var(--mx-surface-selected); color: var(--mx-text); }
     :host([disabled]) .zone, .zone.off { opacity: 0.5; cursor: default; pointer-events: none; }
@@ -196,7 +196,7 @@ export class MxFileDrop extends MxElement {
     .rm:hover { background: var(--mx-surface-active); color: var(--mx-text); }
     .rm:focus-visible { box-shadow: var(--mx-focus-ring); }
     @media (pointer: coarse) { .rm { width: 44px; height: 44px; } }
-    .errors { margin: 0; padding: 0; list-style: none; color: var(--mx-danger); font-size: var(--mx-text-sm); display: grid; gap: 2px; }
+    .errors { margin: 0; padding: 0; list-style: none; color: var(--mx-danger-text); font-size: var(--mx-text-sm); display: grid; gap: 2px; }
     .errors:empty { display: none; }
     .errors p { margin: 0; }
   `];

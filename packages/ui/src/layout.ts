@@ -49,7 +49,7 @@ export class MxTab extends MxElement {
     :host { display: inline-flex; align-items: center; gap: 6px; flex: none; height: var(--mx-control-md); padding: 0 var(--mx-space-3);
       position: relative; color: var(--mx-text-muted); font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); white-space: nowrap;
       cursor: pointer; user-select: none; border-radius: var(--mx-radius-md) var(--mx-radius-md) 0 0; -webkit-tap-highlight-color: transparent;
-      transition: color var(--mx-duration-fast) var(--mx-ease-out); }
+      transition: color var(--mx-duration-color) var(--mx-ease-out); }
     :host(:hover) { color: var(--mx-text); }
     :host([selected]) { color: var(--mx-text); }
     .ind { position: absolute; inset-inline: var(--mx-space-2); bottom: 0; height: 2px; border-radius: 2px; background: transparent; }

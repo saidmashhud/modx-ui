@@ -2,6 +2,46 @@
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-29
+
+Contrast, one look for every field, a display face with Cyrillic.
+
+**Changes to make when upgrading**
+
+- The display font is **Geologica** (was Space Grotesk, which has no Cyrillic). Load it (`@fontsource-variable/geologica`, or
+  Google Fonts), or set `--mx-font-display` yourself.
+- `mx-button size="lg"` is 36px, like every other `lg` control. The 48px call to action is `size="xl"`.
+- `--mx-success`, `--mx-warning`, `--mx-danger` are fills (bars, charts). Text and icons take `--mx-success-text`,
+  `--mx-warning-text`, `--mx-danger-text`; washes take `--mx-*-subtle`.
+
+**Tokens**
+
+- New: `--mx-*-text`, `--mx-*-subtle`, `--mx-danger-fill` / `--mx-on-danger`, `--mx-status-progress` / `-review` / `-done`,
+  `--mx-focus`, `--mx-border-control`, `--mx-surface-control[-hover]`, `--mx-accent-edge`, `--mx-shadow-raised`,
+  `--mx-scrollbar`, `--mx-duration-color`.
+- Every text, icon, focus and control-border colour is tested on every surface in both themes. Stronger hover and pressed
+  washes, layered shadows, mixes in OKLab.
+- `prefers-contrast: more`: control borders reach 3:1, secondary text and dividers get stronger.
+- Reduced motion stops what moves and keeps colour fades. Selection, scrollbars and native controls follow the theme.
+
+**Fields** (`mx-input`, `mx-textarea`, `mx-select`, `mx-date-picker`, `mx-combobox`, `mx-multiselect`, `mx-money-input`)
+
+- `hint` and `error` on all of them, tied to the control for screen readers. A `required` field says it is empty once the
+  person has changed and left it, or tried to submit. `*` marks required labels.
+- `mx-input`: `size` is a property; `readonly`, `maxlength`, `clearable`, `unit`, a `start` slot, and a show button for passwords.
+- `mx-textarea` is form-associated: `name`, `required`, `disabled`, `maxlength`, and `max-rows`. The mention list is in the top
+  layer, so a dialog no longer cuts it off.
+- `mx-select`: `clearable`. Without a label, its name is the placeholder with the chosen value.
+
+**Other controls**
+
+- `mx-button`: `toggle`, `variant="danger" solid`; `icon-only` and `collapse` are properties. Loading keeps the width; an
+  icon-only button shows its label as a tooltip. **Fix:** the secondary button had no hover in the light theme.
+- `mx-chip interactive` is a real button, with `selected` and `toggle`; its × is at least 24px and named after the chip.
+- `mx-kbd`: ⌘ reads Ctrl off the Mac (`keyLabel()`), hidden on touch screens.
+- `mx-switch` is 32 × 18 with a hover and a 44px touch target. `mx-segmented` fades the end with more to scroll.
+- New icons: `eye`, `eye-off`. New string: `showPassword`.
+
 ## 0.5.0 — 2026-12-28
 
 Overlays, focus and accessible names.

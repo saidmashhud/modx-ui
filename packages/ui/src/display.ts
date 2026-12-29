@@ -5,22 +5,47 @@ import type { IsoScene } from './illustration.js';
 import './icons.js';
 
 /* ───────────── mx-kbd ───────────── */
+const PC_KEYS: Record<string, string> = { '⌘': 'Ctrl', '⌥': 'Alt', '⌃': 'Ctrl', '⇧': 'Shift' };
+const isApple = () => typeof navigator !== 'undefined'
+  && /mac|iphone|ipad|ipod/i.test((navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform || navigator.platform || '');
+
+/** A shortcut as this computer's keyboard has it: "⌘K" stays on a Mac and is "Ctrl+K" elsewhere. */
+export function keyLabel(keys: string, apple: boolean = isApple()): string {
+  if (apple) return keys;
+  return keys.replace(/[⌘⌥⌃⇧]/g, (m, i: number) => PC_KEYS[m]! + (keys.slice(i + 1).trim() ? '+' : '')).replace(/\+\s+/g, '+');
+}
+
 /**
- * A key cap for shortcuts ("⌘", "K").
+ * A key cap for shortcuts. Write it the Mac way ("⌘", "⌘K"): on other systems it reads Ctrl, Alt, Shift. Hidden on
+ * touch-only screens, which have no keys.
  *
  * @tagname mx-kbd
  * @slot - The key.
  */
 export class MxKbd extends MxElement {
+  static properties = { alt: { state: true } };
+  /** Shown instead of the slot when the key has another name here. */
+  declare alt: string;
+  constructor() {
+    super();
+    this.alt = '';
+  }
   static styles = [base, css`
     :host {
-      display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px;
-      border-radius: var(--mx-radius-sm); border: 1px solid var(--mx-border-strong); border-bottom-width: 2px; background: var(--mx-surface);
-      color: var(--mx-text-secondary); font: 500 var(--mx-text-xs) / 1 var(--mx-font-sans); font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; white-space: nowrap;
+      border-radius: var(--mx-radius-sm); border: 1px solid var(--mx-kbd-border, var(--mx-border-strong)); border-bottom-width: 2px;
+      background: var(--mx-kbd-bg, var(--mx-surface)); color: var(--mx-kbd-text, var(--mx-text-secondary));
+      font: 500 var(--mx-text-xs) / 1 var(--mx-font-sans); font-variant-numeric: tabular-nums;
     }
+    @media (hover: none) and (pointer: coarse) { :host { display: none; } }
   `];
   render() {
-    return html`<slot></slot>`;
+    return html`${this.alt}<slot ?hidden=${!!this.alt} @slotchange=${this.read}></slot>`;
+  }
+  private read() {
+    const text = (this.textContent ?? '').trim();
+    const here = keyLabel(text);
+    this.alt = here === text ? '' : here;
   }
 }
 define('mx-kbd', MxKbd);
@@ -80,9 +105,9 @@ export type StatusKind = 'backlog' | 'todo' | 'in_progress' | 'in_review' | 'don
 const STATUS_COLOR: Record<StatusKind, string> = {
   backlog: 'var(--mx-text-faint)',
   todo: 'var(--mx-text-secondary)',
-  in_progress: 'var(--mx-yellow-500)',
-  in_review: 'var(--mx-green-500)',
-  done: 'var(--mx-indigo-400)',
+  in_progress: 'var(--mx-status-progress)',
+  in_review: 'var(--mx-status-review)',
+  done: 'var(--mx-status-done)',
   canceled: 'var(--mx-text-faint)',
 };
 
@@ -147,7 +172,7 @@ export class MxPriorityIcon extends MxElement {
     const p = this.priority;
     let g;
     if (p === 1) {
-      g = svg`<rect x="1" y="1" width="12" height="12" rx="3" fill="var(--mx-warning)"/>
+      g = svg`<rect x="1" y="1" width="12" height="12" rx="3" fill="var(--mx-warning-text)"/>
         <path d="M7 3.75v4" stroke="var(--mx-bg)" stroke-width="1.75" stroke-linecap="round"/><circle cx="7" cy="10.1" r="1" fill="var(--mx-bg)"/>`;
     } else if (p === 0) {
       g = svg`<path d="M2.5 7h1.5M6.25 7h1.5M10 7h1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`;
@@ -164,45 +189,70 @@ define('mx-priority-icon', MxPriorityIcon);
 
 /* ───────────── mx-chip (labels, filters) ───────────── */
 /**
- * A label or filter chip: an optional colour dot, text, and a remove button.
+ * A label or filter chip: an optional colour dot, text, and a remove button. With `interactive` the chip is a real
+ * button (Tab, Enter, Space; listen for `click` on the element) and `selected` says it is on (`aria-pressed`).
  *
  * @tagname mx-chip
+ * @fires click - Native click of an `interactive` chip.
  * @fires mx-remove - The remove button was pressed (the click does not reach the chip).
  * @slot - The text.
  * @slot icon - Shown before the text when there is no `color`.
  */
 export class MxChip extends MxElement {
-  static properties = { color: { type: String }, removable: { type: Boolean }, interactive: { type: Boolean, reflect: true } };
+  static properties = { color: { type: String }, removable: { type: Boolean }, interactive: { type: Boolean, reflect: true }, selected: { type: Boolean, reflect: true }, toggle: { type: Boolean } };
   /** Colour of the leading dot. */
   declare color: string;
-  /** Show a remove button (fires `mx-remove`). */
+  /** Show a remove button (fires `mx-remove`); it is named after the text ("Remove Design"). */
   declare removable: boolean;
-  /** Hover state and pointer cursor (the chip is clickable). */
+  /** The chip is a button. */
   declare interactive: boolean;
+  /** On (a filter in force). */
+  declare selected: boolean;
+  /** An `interactive` chip that switches on and off: says `aria-pressed="false"` while not `selected`. */
+  declare toggle: boolean;
+
+  static shadowRootOptions = { ...MxElement.shadowRootOptions, delegatesFocus: true };
+
   constructor() {
     super();
     this.color = '';
     this.removable = false;
     this.interactive = false;
+    this.selected = false;
+    this.toggle = false;
   }
   static styles = [base, css`
     :host {
-      display: inline-flex; align-items: center; gap: 6px; height: var(--mx-control-xs); padding: 0 8px; max-width: 100%; box-sizing: border-box;
+      display: inline-flex; align-items: center; height: var(--mx-control-xs); max-width: 100%; box-sizing: border-box;
       border: 1px solid var(--mx-border-strong); border-radius: var(--mx-radius-full);
       color: var(--mx-text-secondary); font-size: var(--mx-text-sm); white-space: nowrap;
     }
-    :host([interactive]) { cursor: pointer; height: var(--mx-control-sm); }
+    :host([interactive]) { height: var(--mx-control-sm); }
     :host([interactive]:hover) { background: var(--mx-surface-hover); color: var(--mx-text); }
+    :host([selected]) { background: var(--mx-surface-selected); border-color: var(--mx-focus); color: var(--mx-text); }
+    .main { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 100%; min-width: 0; padding: 0 8px; border-radius: inherit; }
+    button { cursor: pointer; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
     .label { overflow: hidden; text-overflow: ellipsis; }
-    button { display: inline-flex; cursor: pointer; color: var(--mx-text-faint); margin-inline-end: -3px; border-radius: 50%; }
-    button:hover { color: var(--mx-text); }
-    button:focus-visible { box-shadow: var(--mx-focus-ring); }
+    .x { position: relative; flex: none; display: inline-grid; place-items: center; width: 24px; height: 100%; margin-inline-start: -8px; border-radius: var(--mx-radius-full); color: var(--mx-text-muted); }
+    .x:hover { color: var(--mx-text); }
+    button:focus-visible { box-shadow: 0 0 0 2px var(--mx-focus); }
+    @media (pointer: coarse) {
+      .x { width: 32px; margin-inline-start: -4px; }
+      .x::after { content: ''; position: absolute; inset: calc((100% - 44px) / 2) -6px; }
+      button.main::after { content: ''; position: absolute; inset: calc((100% - 44px) / 2) 0; }
+    }
+    @media (forced-colors: active) { :host([selected]) { border: 2px solid Highlight; } }
   `];
   render() {
-    return html`${this.color ? html`<span class="dot" style="background:${this.color}"></span>` : html`<slot name="icon"></slot>`}
-      <span class="label"><slot></slot></span>
-      ${this.removable ? html`<button aria-label=${kitStrings.remove} @click=${(e: Event) => { e.stopPropagation(); this.emit('mx-remove'); }}><mx-icon name="x" size="12"></mx-icon></button>` : nothing}`;
+    const body = html`${this.color ? html`<span class="dot" style="background:${this.color}"></span>` : html`<slot name="icon"></slot>`}
+      <span class="label"><slot @slotchange=${() => this.requestUpdate()}></slot></span>`;
+    const text = (this.textContent ?? '').trim();
+    return html`${this.interactive
+      ? html`<button class="main" part="button" type="button" aria-pressed=${this.selected ? 'true' : this.toggle ? 'false' : nothing}>${body}</button>`
+      : html`<span class="main">${body}</span>`}
+      ${this.removable ? html`<button class="x" part="remove" type="button" aria-label=${text ? `${kitStrings.remove} ${text}` : kitStrings.remove}
+        @click=${(e: Event) => { e.stopPropagation(); this.emit('mx-remove'); }}><mx-icon name="x" size="12"></mx-icon></button>` : nothing}`;
   }
 }
 define('mx-chip', MxChip);
@@ -266,8 +316,8 @@ export class MxEmpty extends MxElement {
     .glyph { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--mx-border-strong);
       border-radius: var(--mx-radius-lg); color: var(--mx-accent-text); }
     mx-illustration { width: 120px; margin-bottom: var(--mx-space-2); }
-    h3 { margin: 0; font: var(--mx-weight-semibold) var(--mx-text-xl) / 1.2 var(--mx-font-display); color: var(--mx-text); letter-spacing: var(--mx-tracking-title, -0.015em); }
-    p { margin: 0; max-width: 42ch; font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
+    h3 { margin: 0; font: var(--mx-weight-semibold) var(--mx-text-xl) / 1.2 var(--mx-font-display); color: var(--mx-text); letter-spacing: var(--mx-tracking-title, -0.015em); text-wrap: balance; }
+    p { margin: 0; text-wrap: pretty; max-width: 42ch; font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
   `];
   render() {
     const scene = this.scene === 'none' ? null : (this.scene || SCENE_FOR[this.icon] || 'stack');
@@ -311,9 +361,9 @@ export class MxStat extends MxElement {
     .value { font: var(--mx-weight-semibold) var(--mx-text-2xl) / 1.05 var(--mx-font-display); letter-spacing: var(--mx-tracking-display, -0.025em);
       font-variant-numeric: tabular-nums; color: var(--mx-text); overflow-wrap: anywhere; }
     :host([size='lg']) .value { font-size: var(--mx-text-3xl); }
-    :host([tone='neg']) .value { color: var(--mx-danger); }
-    :host([tone='pos']) .value { color: var(--mx-success); }
-    :host([tone='warn']) .value { color: var(--mx-warning); }
+    :host([tone='neg']) .value { color: var(--mx-danger-text); }
+    :host([tone='pos']) .value { color: var(--mx-success-text); }
+    :host([tone='warn']) .value { color: var(--mx-warning-text); }
     .hint { font-size: var(--mx-text-xs); line-height: 1.4; color: var(--mx-text-muted); }
   `];
   render() {

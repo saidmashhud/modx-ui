@@ -873,8 +873,8 @@ export class MxToastRegion extends MxElement {
       font-size: var(--mx-text-md); color: var(--mx-text); animation: in var(--mx-duration-slow) var(--mx-ease-out);
     }
     .tone { display: inline-flex; flex: none; color: var(--mx-accent-text); }
-    .toast[data-tone='danger'] .tone { color: var(--mx-danger); }
-    .toast[data-tone='success'] .tone { color: var(--mx-success); }
+    .toast[data-tone='danger'] .tone { color: var(--mx-danger-text); }
+    .toast[data-tone='success'] .tone { color: var(--mx-success-text); }
     .msg { flex: 1; }
     button { cursor: pointer; color: var(--mx-accent-text); font-weight: var(--mx-weight-medium); font-size: var(--mx-text-sm); padding: 2px 4px; border-radius: var(--mx-radius-sm); }
     button:focus-visible { box-shadow: var(--mx-focus-ring); }
