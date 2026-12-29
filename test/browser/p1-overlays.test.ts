@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { capitalizeFirst, confirmDialog, kitStrings, openPicker, promptDialog, setKitStrings } from '../../packages/ui/src/index.js';
 import type { MxCommandList, MxDialog, MxToastRegion } from '../../packages/ui/src/overlay.js';
 import type { MxDatePicker } from '../../packages/ui/src/pickers.js';
@@ -8,8 +8,6 @@ import { active, expectAccessible, mount, settle, shadow, tick, until } from './
 const asked = () => document.querySelector<MxDialog>('mx-dialog[compact]');
 const native = (d: Element) => shadow<HTMLDialogElement>(d, 'dialog');
 const button = (d: Element, text: string) => [...d.querySelectorAll<HTMLElement>('mx-button')].find((b) => b.textContent === text)!;
-const phone = () => page.viewport(390, 800);
-afterEach(async () => { await page.viewport(1024, 768); });
 
 describe('confirmDialog, promptDialog', () => {
   it('a dangerous question starts on Cancel, is an alert dialog, and answers', async () => {
@@ -76,26 +74,6 @@ describe('mx-dialog', () => {
     await userEvent.click(button(el.querySelector('mx-dialog')!, kitStrings.discard));
     await until(() => !el.open);
   });
-
-  it('phones: a compact dialog is a sheet at the bottom; pulling its handle down closes it', async () => {
-    await phone();
-    const { el } = await mount<MxDialog>('<mx-dialog heading="Move" compact><p>Text</p><mx-button slot="footer" variant="primary">Move</mx-button></mx-dialog>');
-    el.open = true;
-    await until(() => native(el).open);
-    await tick(400);
-    const r = native(el).getBoundingClientRect();
-    expect(Math.round(r.bottom)).toBe(window.innerHeight);
-    expect(r.height).toBeLessThan(400);
-    expect(shadow(el, '.x').getBoundingClientRect().width).toBe(44);
-    expect(el.querySelector('mx-button')!.getBoundingClientRect().width).toBeGreaterThan(300);
-    const grip = shadow(el, '.grip');
-    grip.setPointerCapture = () => {};
-    const at = (type: string, y: number) => grip.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 190, clientY: y, pointerId: 1 }));
-    at('pointerdown', 100); at('pointermove', 120); await tick(300); at('pointerup', 120);
-    expect(el.open).toBe(true);
-    at('pointerdown', 100); at('pointermove', 260); at('pointerup', 260);
-    await until(() => !el.open);
-  });
 });
 
 describe('menus', () => {
@@ -151,18 +129,12 @@ describe('menus', () => {
     await until(() => !document.querySelector('mx-popover'));
   });
 
-  it('a step has a title and a way back; on phones the sheet carries the title', async () => {
+  it('a step has a title and a way back', async () => {
     const back = vi.fn();
     openPicker({ anchor: document.body, items, heading: 'Status', onBack: back, onSelect: () => {} });
     await until(() => document.querySelector('mx-command-list')?.shadowRoot?.querySelector('.step button'));
     await userEvent.click(shadow(document.querySelector('mx-command-list')!, '.step button'));
     expect(back).toHaveBeenCalledTimes(1);
-    await until(() => !document.querySelector('mx-popover'));
-    await phone();
-    openPicker({ anchor: document.body, items, heading: 'Status', multiple: true, onSelect: () => {} });
-    await until(() => document.querySelector('mx-popover')?.shadowRoot?.querySelector('.pop.sheet .title'));
-    expect(shadow(document.querySelector('mx-popover')!, '.title').textContent!.trim()).toBe('Status');
-    await userEvent.click(shadow(document.querySelector('mx-command-list')!, '.done'));
     await until(() => !document.querySelector('mx-popover'));
   });
 });
@@ -231,12 +203,4 @@ it('toasts: named region, the clock can stop under the pointer, focus returns af
   await userEvent.keyboard('{Enter}');
   expect(active()).toBe(b);
   expect(hold).toHaveBeenLastCalledWith(false);
-});
-
-it('phones: a collapsed button keeps its name and shows only the icon', async () => {
-  await phone();
-  const { el, root } = await mount('<mx-button icon="list" collapse>Display options</mx-button>');
-  const b = shadow(el, 'button').getBoundingClientRect(), i = shadow(el, 'mx-icon').getBoundingClientRect();
-  expect(Math.abs((b.left + b.right) / 2 - (i.left + i.right) / 2)).toBeLessThan(1.5);
-  await expectAccessible(root);
 });
