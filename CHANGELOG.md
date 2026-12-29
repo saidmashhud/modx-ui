@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 0.9.0 — 2026-12-29
+
+A new look: flat, loud and round. One bright colour fills whole surfaces and black stands on it.
+
+**Changes to make when upgrading**
+
+- The indigo accent is gone. In the light theme `--mx-accent` is black (white text on it), in the dark theme the brand lime
+  (black text on it). `--mx-indigo-*` stay as plain colours for charts and labels.
+- Radii grew: 6 / 10 / 14 / 20px. Buttons, segmented controls and nav items are pills.
+- `mx-button size="xl"` is no longer uppercase.
+
+**New**
+
+- `--mx-brand` and `--mx-on-brand`: the colour for large fields, highlights and the current choice. Set these two to rebrand.
+- `--mx-lime-*`, `--mx-pink-300`, `--mx-lilac-*`, `--mx-ink`.
+- `mx-button arrow`: a circle with an arrow after the pill, for the one step forward on a page.
+- `mx-nav-item`: the current page is a filled pill.
+
 ## 0.8.0 — 2026-12-29
 
 - `mx-dialog`, `mx-drawer`: `guard` — once a field inside is changed, ×, Esc and the backdrop ask before closing. No

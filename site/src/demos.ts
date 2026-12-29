@@ -411,7 +411,7 @@ export const DEMOS: Record<string, Demo[]> = {
   'mx-illustration': [
     {
       title: 'Scenes',
-      note: 'The kit’s isometric line work: plan (dashed) is not built yet, the indigo module is the one that matters.',
+      note: 'The kit’s isometric line work: plan (dashed) is not built yet, the bright module is the one that matters.',
       html: `
         <mx-illustration scene="stack"></mx-illustration>
         <mx-illustration scene="plan"></mx-illustration>

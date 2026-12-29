@@ -32,7 +32,7 @@ it('avatars: a photo that fails leaves the initials; a group names the rest', as
   await expectAccessible(root);
 });
 
-it('empty: compact and danger use the plain glyph; an unknown icon is not a plus; the current page has a bar', async () => {
+it('empty: compact and danger use the plain glyph; an unknown icon is not a plus; the current page is a filled pill', async () => {
   const { root } = await mount(`<mx-empty compact heading="No files" icon="file"></mx-empty><mx-empty tone="danger" heading="Could not load"></mx-empty>
     <mx-icon name="nope"></mx-icon><mx-icon name="plus"></mx-icon><nav aria-label="Main"><mx-nav-item href="/a" active count="3">A</mx-nav-item></nav>
     <mx-markdown source="# One\n\ntext\n\n| Item | Sum |\n|---|---|\n| a | 1 |"></mx-markdown>`);
@@ -41,7 +41,9 @@ it('empty: compact and danger use the plain glyph; an unknown icon is not a plus
   expect(root.querySelectorAll('mx-empty')[1]!.shadowRoot!.querySelector('mx-icon')!.getAttribute('name')).toBe('alert');
   const [a, b] = [...root.querySelectorAll('mx-icon')].map((i) => i.shadowRoot!.innerHTML);
   expect(a).not.toBe(b);
-  expect(getComputedStyle(shadow(root.querySelector('mx-nav-item')!, 'a'), '::before').width).toBe('2px');
+  const nav = shadow(root.querySelector('mx-nav-item')!, 'a'), fill = getComputedStyle(nav).backgroundColor;
+  expect(fill).not.toBe('rgba(0, 0, 0, 0)');
+  expect(getComputedStyle(nav).color).not.toBe(fill);
   expect(shadow(root.querySelector('mx-markdown')!, '.table').getAttribute('aria-label')).toBe('Item, Sum');
   await expectAccessible(root);
 });

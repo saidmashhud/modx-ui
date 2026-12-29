@@ -407,7 +407,7 @@ export class MxCommandList extends MxElement {
     .icon { display: inline-flex; width: 16px; justify-content: center; color: var(--mx-text-muted); }
     .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hint { color: var(--mx-text-muted); font-size: var(--mx-text-sm); }
-    .check { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--mx-border-control); display: inline-grid; place-items: center; color: var(--mx-on-accent); }
+    .check { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--mx-border-control); display: inline-grid; place-items: center; color: var(--mx-on-accent); }
     .check.on { background: var(--mx-accent); border-color: var(--mx-accent); box-shadow: inset 0 0 0 1px var(--mx-accent-edge); }
     .tick { color: var(--mx-accent-text); }
     .kbd { display: inline-flex; gap: 2px; }

@@ -45,16 +45,15 @@ export class MxNavItem extends MxElement {
     :host { display: block; }
     a {
       display: flex; align-items: center; gap: var(--mx-space-2); height: var(--mx-control-sm); padding: 0 var(--mx-space-2);
-      border-radius: var(--mx-radius-md); color: var(--mx-text-muted); text-decoration: none; font-size: var(--mx-text-md);
+      border-radius: var(--mx-radius-full); color: var(--mx-text-muted); text-decoration: none; font-size: var(--mx-text-md);
       font-weight: var(--mx-weight-medium);
       transition: background-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }
     a { position: relative; }
     a:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
-    :host([active]) a { background: var(--mx-surface-active); color: var(--mx-text); }
-    /* the current page is marked by a bar too, not by the background alone */
-    :host([active]) a::before { content: ''; position: absolute; inset-inline-start: 0; inset-block: 6px; width: 2px; border-radius: 1px; background: var(--mx-accent-text); }
-    @media (forced-colors: active) { :host([active]) a::before { background: Highlight; } }
+    /* the current page: a filled pill, as strong as the main button */
+    :host([active]) a, :host([active]) a .count { background: var(--mx-accent); color: var(--mx-on-accent); }
+    @media (forced-colors: active) { :host([active]) a { outline: 2px solid Highlight; outline-offset: -2px; } }
     a:focus-visible { box-shadow: var(--mx-focus-ring); }
     /* Touch: roomier rows (a drawer is tapped, not pointed at). */
     @media (pointer: coarse) { a { height: 44px; -webkit-tap-highlight-color: transparent; } }
@@ -71,7 +70,7 @@ export class MxNavItem extends MxElement {
   }
 
   render() {
-    return html`<a href=${this.href} style="padding-inline-start:${8 + this.depth * 18}px" aria-current=${this.active ? 'page' : nothing} @click=${this.onClick}>
+    return html`<a href=${this.href} style="padding-inline-start:${10 + this.depth * 18}px" aria-current=${this.active ? 'page' : nothing} @click=${this.onClick}>
       ${this.color ? html`<span class="swatch" style="background:${this.color}"></span>` : this.icon ? html`<mx-icon name=${this.icon}></mx-icon>` : nothing}
       <span class="label"><slot></slot></span>
       ${this.count !== undefined ? html`<span class="count">${this.count}</span>` : nothing}

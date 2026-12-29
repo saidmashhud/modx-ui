@@ -17,7 +17,7 @@ export const base = css`
   }
   button { font: inherit; color: inherit; }
   /* The transparent outline is invisible until forced colors (Windows high contrast) drop box-shadows and paint it. */
-  ::selection { background: color-mix(in oklab, var(--mx-accent) 38%, transparent); }
+  ::selection { background: color-mix(in oklab, var(--mx-brand, var(--mx-accent)) 55%, transparent); }
   :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
