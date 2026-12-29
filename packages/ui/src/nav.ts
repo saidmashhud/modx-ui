@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { base, define, kitStrings, MxElement } from './base.js';
+import { openPicker } from './overlay.js';
 import './icons.js';
 
 /**
@@ -48,15 +49,19 @@ export class MxNavItem extends MxElement {
       font-weight: var(--mx-weight-medium);
       transition: background-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }
+    a { position: relative; }
     a:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     :host([active]) a { background: var(--mx-surface-active); color: var(--mx-text); }
+    /* the current page is marked by a bar too, not by the background alone */
+    :host([active]) a::before { content: ''; position: absolute; inset-inline-start: 0; inset-block: 6px; width: 2px; border-radius: 1px; background: var(--mx-accent-text); }
+    @media (forced-colors: active) { :host([active]) a::before { background: Highlight; } }
     a:focus-visible { box-shadow: var(--mx-focus-ring); }
     /* Touch: roomier rows (a drawer is tapped, not pointed at). */
-    @media (pointer: coarse) { a { height: 40px; -webkit-tap-highlight-color: transparent; } }
+    @media (pointer: coarse) { a { height: 44px; -webkit-tap-highlight-color: transparent; } }
     .swatch { width: 14px; height: 14px; border-radius: var(--mx-radius-sm); display: inline-grid; place-items: center;
       font: 600 8px/1 var(--mx-font-sans); color: var(--mx-gray-0); }
     .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .count { font-size: var(--mx-text-sm); font-weight: var(--mx-weight-medium); color: var(--mx-accent-text); font-variant-numeric: tabular-nums; }
+    .count { font-size: var(--mx-text-sm); font-weight: var(--mx-weight-medium); color: var(--mx-text-muted); font-variant-numeric: tabular-nums; }
   `];
 
   private onClick(e: MouseEvent) {
@@ -80,6 +85,7 @@ export interface Crumb { label: string; href: string }
 /**
  * Breadcrumb trail with a leading "back" button that goes to the nearest ancestor.
  * `items` are the ancestors only (the current page is the view's own heading); empty → renders nothing.
+ * More than three ancestors fold in the middle: the first, "…" (a menu of the rest), the nearest.
  * Real <a> links (middle-click works); plain clicks emit `mx-navigate` with the href.
  *
  * @tagname mx-breadcrumbs
@@ -118,6 +124,8 @@ export class MxBreadcrumbs extends MxElement {
     a { color: var(--mx-text-muted); text-decoration: none; padding: 2px 4px; border-radius: var(--mx-radius-sm); overflow: hidden; text-overflow: ellipsis; }
     a:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     a:focus-visible { box-shadow: var(--mx-focus-ring); }
+    .fold { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--mx-radius-sm); color: var(--mx-text-muted); cursor: pointer; }
+    .fold:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .cur { color: var(--mx-text); font-weight: var(--mx-weight-medium); overflow: hidden; text-overflow: ellipsis; padding: 2px 4px; }
     .sep { color: var(--mx-text-faint); flex: none; }
     /* phones: the back button only — the view's own heading names the page */
@@ -130,14 +138,19 @@ export class MxBreadcrumbs extends MxElement {
     this.emit('mx-navigate', href);
   }
 
+  private unfold(e: Event, hidden: Crumb[]) {
+    openPicker({ anchor: e.currentTarget as HTMLElement, items: hidden.map((c) => ({ value: c.href, label: c.label })), onSelect: (href) => this.emit('mx-navigate', href) });
+  }
+
   render() {
     const items = this.items ?? [];
     if (!items.length) return nothing;
+    const hidden = items.length > 3 ? items.slice(1, -1) : [];
     const parent = items[items.length - 1]!;
     return html`<button class="back" type="button" aria-label=${this.backLabel || parent.label} title=${this.backLabel || parent.label}
         @click=${(e: MouseEvent) => this.go(e, parent.href)}><mx-icon name="chevron-left" size="16"></mx-icon></button>
       <nav aria-label=${kitStrings.breadcrumb}><ol>
-        ${items.map((c, i) => html`<li class=${i < items.length - 1 ? 'far' : ''}><a href=${c.href} @click=${(e: MouseEvent) => this.go(e, c.href)}>${c.label}</a>
+        ${items.map((c, i) => hidden.includes(c) ? (i === 1 ? html`<li><button class="fold" type="button" aria-haspopup="listbox" aria-label=${kitStrings.more} @click=${(e: Event) => this.unfold(e, hidden)}><mx-icon name="more" size="14"></mx-icon></button><mx-icon class="sep" name="chevron-right" size="12"></mx-icon></li>` : nothing) : html`<li class=${i < items.length - 1 ? 'far' : ''}><a href=${c.href} @click=${(e: MouseEvent) => this.go(e, c.href)}>${c.label}</a>
           ${i < items.length - 1 || this.current ? html`<mx-icon class="sep" name="chevron-right" size="12"></mx-icon>` : nothing}</li>`)}
         ${this.current ? html`<li><span class="cur" aria-current="page">${this.current}</span></li>` : nothing}
       </ol></nav>`;

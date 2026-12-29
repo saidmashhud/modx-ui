@@ -121,12 +121,25 @@ export const kitStrings = {
   valueMissing: 'Please fill out this field.',
   /** The show-text button of `mx-input type="password"`. */
   showPassword: 'Show password',
+  /** Menus with steps, multiple choice, phone sheets. */
+  back: 'Back', reset: 'Reset', done: 'Done',
+  /** `confirmDialog()` / `promptDialog()`, and the question a modal with `dirty` asks before it closes. */
+  confirm: 'Confirm', cancel: 'Cancel', save: 'Save',
+  unsavedTitle: 'Discard the changes?', unsavedText: 'What you entered here is not saved.', discard: 'Discard', keepEditing: 'Keep editing',
+  /** The folded middle of a long breadcrumb trail; the table in a text; people beyond those shown. */
+  more: 'More', table: 'Table', andMore: 'and {n} more',
+  /** Name of the toast region. */
+  notifications: 'Notifications',
   select: 'Select…', pickDate: 'Pick a date', today: 'Today', clear: 'Clear', prevMonth: 'Previous month', nextMonth: 'Next month',
   /** mx-date-picker mode="month". */
   pickMonth: 'Pick a month', thisMonth: 'This month', prevYear: 'Previous year', nextYear: 'Next year',
   /** Hint in the date picker's text box. Empty (default): derived from `locale` in the order dates are typed and
    * shown ("mm/dd/yyyy" for en-US, "dd.mm.yyyy" for ru-RU). Set it only to translate the letters, keeping that order. */
   dateFormatHint: '',
+  /** Under the typed date when it cannot be read; `{format}` is the hint. */
+  dateInvalid: 'Type the date as {format}.',
+  /** Quick days in the calendar's phone sheet; the month heading's button. */
+  tomorrow: 'Tomorrow', inAWeek: 'In a week', chooseMonth: 'Choose the month and year',
   /** mx-date-range-picker presets (`rangePresets()`). */
   last7Days: 'Last 7 days', last30Days: 'Last 30 days', lastMonth: 'Last month',
   /** mx-multiselect. */

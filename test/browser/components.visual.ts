@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import '../../packages/ui/src/index.js';
+import { confirmDialog } from '../../packages/ui/src/index.js';
 import type { MxSelect } from '../../packages/ui/src/pickers.js';
 import type { MxToastRegion, MxDialog, MxDrawer } from '../../packages/ui/src/overlay.js';
 import type { MxCombobox, MxMultiselect } from '../../packages/ui/src/combobox.js';
@@ -189,7 +189,42 @@ describe('overlays', () => {
     ];
     await settle();
     await tick(500);
-    await shot(t, 'toasts-dark');
+    await shot(shadow(t, '.list'), 'toasts-dark');
+  });
+});
+
+describe('menus and questions', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    it(`menu, months, small pieces (${theme})`, async () => {
+      await themed(theme);
+      const { root } = await mount(`<div style="width:260px;border-radius:12px;background:var(--mx-surface-overlay);box-shadow:var(--mx-shadow-popover)"><mx-command-list aria-label="Actions" heading="Issue" back></mx-command-list></div>
+        <nav aria-label="Main" style="width:200px"><mx-nav-item href="/a" icon="inbox" active count="3">Inbox</mx-nav-item><mx-nav-item href="/b" icon="flow" count="12">Plans</mx-nav-item><mx-nav-item href="/c" icon="book">Books</mx-nav-item></nav>
+        <mx-breadcrumbs current="Page"></mx-breadcrumbs><mx-avatar-group></mx-avatar-group>
+        <div><mx-icon name="map"></mx-icon> <mx-icon name="pin"></mx-icon> <mx-icon name="calendar-check"></mx-icon> <mx-icon name="lightbulb"></mx-icon> <mx-icon name="chevron-up"></mx-icon> <mx-icon name="nope"></mx-icon></div>
+        <mx-empty compact heading="No files yet" icon="file">Drop one here.</mx-empty><mx-empty compact tone="danger" heading="Could not load"><mx-button slot="action" size="sm">Try again</mx-button></mx-empty>`,
+      { style: 'display:grid;gap:12px;padding:16px;width:320px;background:var(--mx-bg)' });
+      root.querySelector('mx-command-list')!.items = [{ value: 'a', label: 'Edit', icon: 'edit', shortcut: ['E'] }, { value: 'b', label: 'Move to', icon: 'folder', items: [{ value: 'c', label: 'Team' }] }, { value: 'd', label: 'Copy', icon: 'copy', disabled: true }, { value: 'x', label: 'Delete', icon: 'trash', danger: true, separator: true }];
+      root.querySelector('mx-command-list')!.selected = ['b'];
+      root.querySelector('mx-breadcrumbs')!.items = ['Acme', 'Build', 'Core', 'Docs'].map((label) => ({ label, href: `/${label}` }));
+      root.querySelector('mx-avatar-group')!.people = ['Ada Byron', 'Alan Turing', 'Grace Hopper', 'Kurt Godel', 'Emmy Noether', 'Max Born'].map((name, i) => ({ name, color: ['#4743ff', '#c2410c', '#0f766e', '#9333ea'][i % 4] }));
+      await settle();
+      await tick(300);
+      await shot(root, `menus-${theme}`);
+    });
+  }
+
+  it('confirmDialog on a phone (dark)', async () => {
+    await themed('dark');
+    await page.viewport(390, 700);
+    void confirmDialog({ heading: 'Delete the project?', message: 'Its 12 issues and 3 files go too. This cannot be undone.', confirm: 'Delete', danger: true });
+    await until(() => document.querySelector('mx-dialog[compact]')?.shadowRoot?.querySelector('dialog')?.open);
+    await tick(500);
+    const d = document.querySelector<MxDialog>('mx-dialog[compact]')!;
+    (d.querySelector('mx-button') as HTMLElement).blur();
+    await shot(shadow(d, 'dialog'), 'confirm-phone-dark');
+    d.close();
+    await until(() => !document.querySelector('mx-dialog[compact]'));
+    await page.viewport(1024, 768);
   });
 });
 

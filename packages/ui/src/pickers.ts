@@ -1,5 +1,5 @@
 import { css, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
-import { base, define, directionOf, inlineStep, kitStrings, mayReturnFocus, MxElement, validationAnchor, nextId } from './base.js';
+import { base, define, directionOf, inlineStep, kitFormat, kitStrings, mayReturnFocus, MxElement, validationAnchor, nextId } from './base.js';
 import { FormControl, formDataOf } from './form-control.js';
 import type { CommandItem, MxCommandList, MxPopover } from './overlay.js';
 import './overlay.js';
@@ -382,6 +382,11 @@ export function formatMonth(ym: string, locale: string = kitStrings.locale, mont
     .map((p) => (p.type === 'month' && /\p{L}/u.test(p.value) && !/\d/.test(alone) ? alone : p.value))
     .join('');
 }
+/** `text` with its first letter capital, by the locale's rules ("декабрь 2026" → "Декабрь 2026"; the rest stays). */
+export function capitalizeFirst(text: string, locale: string = kitStrings.locale): string {
+  const c = [...text][0] ?? '';
+  return c.toLocaleUpperCase(locale) + text.slice(c.length);
+}
 /** Short standalone month name for the month grid ("нояб", "Nov", "11月"). */
 export function shortMonth(mo: number, locale: string = kitStrings.locale): string {
   return new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, mo - 1, 1)).replace(/\.$/, '');
@@ -459,6 +464,8 @@ export class MxDatePicker extends MxElement {
     focusDay: { state: true },
     pending: { state: true },
     hoverDay: { state: true },
+    typedBad: { state: true },
+    choosing: { state: true },
     hostLabel: { type: String, attribute: 'aria-label' },
   };
   /** The host's `aria-label`: names the trigger (with the chosen date) and the calendar. */
@@ -496,6 +503,10 @@ export class MxDatePicker extends MxElement {
   declare focusDay: string;
   declare pending: string | null;
   declare hoverDay: string | null;
+  /** The typed date cannot be read. */
+  declare typedBad: boolean;
+  /** Day mode: the month grid is shown to jump to another month. */
+  declare choosing: boolean;
   /** Name the value is submitted under ("YYYY-MM-DD", "YYYY-MM"; a range submits both ends). */
   declare name: string;
   /** Must have a value (a range: both ends). */
@@ -528,6 +539,8 @@ export class MxDatePicker extends MxElement {
     this.focusDay = todayD();
     this.pending = null;
     this.hoverDay = null;
+    this.typedBad = false;
+    this.choosing = false;
     this.name = '';
     this.required = false;
     this.formDisabled = false;
@@ -584,37 +597,45 @@ export class MxDatePicker extends MxElement {
   static styles = [base, fieldCss, triggerCss, css`
     .cal { padding: var(--mx-space-3); display: grid; gap: var(--mx-space-2); width: 280px; max-width: 100%; box-sizing: border-box; }
     /* phones: the popover is a bottom sheet — use its width (capped) */
-    @media (max-width: 640px) { .cal { width: min(100%, 420px); margin: 0 auto; } .d { height: var(--mx-control-md); } }
+    @media (max-width: 640px) { .cal { width: min(100%, 420px); margin: 0 auto; } .d, .mo { height: 44px; } .nav { width: 44px; height: 44px; } .link, .quick button { min-height: 44px; } }
     .top { display: flex; align-items: center; gap: var(--mx-space-1); }
-    .top b { flex: 1; text-align: center; font-weight: var(--mx-weight-medium); font-size: var(--mx-text-md); text-transform: capitalize; }
+    .top b { flex: 1; text-align: center; font-weight: var(--mx-weight-medium); font-size: var(--mx-text-md); }
+    .top b button { cursor: pointer; padding: 4px 8px; border-radius: var(--mx-radius-md); font: inherit; color: inherit; }
+    .top b button:hover { background: var(--mx-surface-hover); }
     .nav { display: grid; place-items: center; width: var(--mx-control-sm); height: var(--mx-control-sm); border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
     .nav:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .typed { box-sizing: border-box; width: 100%; height: var(--mx-control-md); padding: 0 var(--mx-space-2); border: 1px solid var(--mx-border-control);
       border-radius: var(--mx-radius-md); background: var(--mx-surface-control); color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); }
     .typed:focus { outline: 2px solid transparent; box-shadow: none; border-color: var(--mx-focus); }
     .typed[aria-invalid='true'] { border-color: var(--mx-danger-text); }
+    .bad-date { margin: -4px 0 0; font-size: var(--mx-text-sm); color: var(--mx-danger-text); }
+    .quick { display: none; gap: var(--mx-space-1); }
+    @media (max-width: 640px) { .quick { display: flex; } .quick button { flex: 1; } }
+    .quick button { cursor: pointer; padding: 0 var(--mx-space-2); border: 1px solid var(--mx-border); border-radius: var(--mx-radius-md); font-size: var(--mx-text-sm); color: var(--mx-text-secondary); }
     table { border-collapse: collapse; width: 100%; table-layout: fixed; }
     th { font: var(--mx-weight-semibold) var(--mx-text-xs)/1 var(--mx-font-sans); letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); text-transform: uppercase; padding: 4px 0; }
     td { padding: 1px; text-align: center; }
     .d { box-sizing: border-box; width: 100%; height: var(--mx-control-sm); display: grid; place-items: center; border-radius: var(--mx-radius-md);
-      font-size: var(--mx-text-md); font-variant-numeric: tabular-nums; color: var(--mx-text-secondary); cursor: pointer; }
+      font-size: var(--mx-text-md); font-variant-numeric: tabular-nums; color: var(--mx-text); cursor: pointer; }
     .d:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .d.out { color: var(--mx-text-muted); }
-    .d.today { box-shadow: inset 0 0 0 1px var(--mx-border-strong); }
+    /* today: a dot under the number, so it does not look like a focus ring or a selection */
+    .d, .mo { position: relative; }
+    .d.today, .mo.today { font-weight: var(--mx-weight-semibold); color: var(--mx-text); }
+    .d.today::after, .mo.today::after { content: ''; position: absolute; bottom: 3px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
     .d.in { background: color-mix(in oklab, var(--mx-accent) 16%, transparent); color: var(--mx-text); border-radius: 0; }
     .d[aria-selected='true'] { background: var(--mx-accent); color: var(--mx-on-accent); }
-    .d[aria-disabled='true'] { opacity: 0.35; cursor: default; pointer-events: none; }
+    .d[aria-disabled='true'] { color: var(--mx-text-faint); text-decoration: line-through; cursor: default; pointer-events: none; }
     .d:focus-visible { box-shadow: var(--mx-focus-ring); }
     .foot { display: flex; justify-content: space-between; }
     .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
     .months .row { display: contents; }
     @media (max-width: 640px) { .months { grid-template-columns: repeat(3, 1fr); } }
     .mo { box-sizing: border-box; height: var(--mx-control-md); display: grid; place-items: center; border-radius: var(--mx-radius-md);
-      font-size: var(--mx-text-md); color: var(--mx-text-secondary); cursor: pointer; text-transform: capitalize; }
+      font-size: var(--mx-text-md); color: var(--mx-text-secondary); cursor: pointer; }
     .mo:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
-    .mo.today { box-shadow: inset 0 0 0 1px var(--mx-border-strong); }
     .mo[aria-selected='true'] { background: var(--mx-accent); color: var(--mx-on-accent); }
-    .mo[aria-disabled='true'] { opacity: 0.35; cursor: default; pointer-events: none; }
+    .mo[aria-disabled='true'] { color: var(--mx-text-faint); text-decoration: line-through; cursor: default; pointer-events: none; }
     .mo:focus-visible { box-shadow: var(--mx-focus-ring); }
     .link { cursor: pointer; font-size: var(--mx-text-sm); color: var(--mx-accent-text); padding: 4px 6px; border-radius: var(--mx-radius-sm); }
     .link:hover { background: var(--mx-surface-hover); }
@@ -642,6 +663,8 @@ export class MxDatePicker extends MxElement {
     const cur = this.range ? msToDay(this.start) : msToDay(this.ms);
     this.focusDay = cur || todayD();
     this.pending = null;
+    this.typedBad = false;
+    this.choosing = false;
     this.open = true;
     this.updateComplete.then(() => {
       const tr = this.trigger;
@@ -655,7 +678,7 @@ export class MxDatePicker extends MxElement {
   hide() { this.pop?.hide(); }
 
   private focusGrid() {
-    const sel = this.isMonth ? `.mo[data-month="${this.focusMonth}"]` : `.d[data-day="${this.focusDay}"]`;
+    const sel = this.isMonth || this.choosing ? `.mo[data-month="${this.focusMonth}"]` : `.d[data-day="${this.focusDay}"]`;
     (this.renderRoot.querySelector(sel) as HTMLElement | null)?.focus();
   }
 
@@ -666,8 +689,23 @@ export class MxDatePicker extends MxElement {
     this.hide();
   }
 
+  /** Day mode: the month heading opens the months of the year, and a month there comes back to its days. */
+  private chooseMonth() {
+    this.focusMonth = this.focusDay.slice(0, 7);
+    this.choosing = true;
+    this.updateComplete.then(() => this.focusGrid());
+  }
+  private takeMonth(ym: string) {
+    if (!this.choosing) return this.commitMonth(ym);
+    if (monthDisabled(ym, this.min, this.max)) return;
+    const day = parts(this.focusDay).d, last = parts(addDaysD(addMonthsD(`${ym}-01`, 1), -1)).d;
+    this.focusDay = `${ym}-${pad(Math.min(day, last))}`;
+    this.choosing = false;
+    this.updateComplete.then(() => this.focusGrid());
+  }
+
   private onMonthKey(e: KeyboardEvent) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.commitMonth(this.focusMonth); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.takeMonth(this.focusMonth); return; }
     const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches;
     const next = monthKeyMove(this.focusMonth, e.key, narrow ? 3 : 4, directionOf(this));
     if (!next) return;
@@ -678,7 +716,7 @@ export class MxDatePicker extends MxElement {
 
   private monthGrid() {
     const y = this.focusMonth.slice(0, 4);
-    const cur = this.ym, now = thisMonth();
+    const cur = this.choosing ? this.focusDay.slice(0, 7) : this.ym, now = thisMonth();
     /* rows as laid out: 4 × 3, or 3 × 4 on phones (the rows are display: contents; the CSS grid places the cells) */
     const cols = typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches ? 3 : 4;
     const cell = (i: number) => {
@@ -687,7 +725,7 @@ export class MxDatePicker extends MxElement {
       /* the name is the visible short month plus the year ("Jun 2026"), so it contains what is shown */
       return html`<button type="button" role="gridcell" class="mo ${ym === now ? 'today' : ''}" data-month=${ym}
         tabindex=${ym === this.focusMonth ? 0 : -1} aria-selected=${ym === cur ? 'true' : 'false'} aria-disabled=${off ? 'true' : 'false'}
-        title=${formatMonth(ym)} @click=${() => this.commitMonth(ym)}>${shortMonth(i + 1)}<span class="sr-only"> ${y}</span></button>`;
+        title=${capitalizeFirst(formatMonth(ym))} @click=${() => this.takeMonth(ym)}>${capitalizeFirst(shortMonth(i + 1))}<span class="sr-only"> ${y}</span></button>`;
     };
     return html`<div class="months" role="grid" aria-labelledby="${this.uid}-m" @keydown=${this.onMonthKey}>
       ${Array.from({ length: 12 / cols }, (_, r) => html`<div role="row" class="row">${Array.from({ length: cols }, (_, c) => cell(r * cols + c))}</div>`)}
@@ -741,21 +779,33 @@ export class MxDatePicker extends MxElement {
   }
 
   private onTyped(e: Event) {
-    const input = e.target as HTMLInputElement;
-    const d = parseTypedDay(input.value);
-    input.setAttribute('aria-invalid', input.value && !d ? 'true' : 'false');
-    if (d) { this.focusDay = d; }
+    const d = parseTypedDay((e.target as HTMLInputElement).value);
+    this.typedBad = false;
+    if (d) this.focusDay = d;
   }
 
   private onTypedKey(e: KeyboardEvent) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    const d = parseTypedDay((e.target as HTMLInputElement).value);
+    const text = (e.target as HTMLInputElement).value.trim();
+    const d = parseTypedDay(text);
+    this.typedBad = !!text && !d;
     if (d) this.pick(d);
   }
 
+  /** Leaving the box keeps what was typed: a whole date is taken (the calendar stays open), an unreadable one is named. */
+  private onTypedBlur(e: Event) {
+    if (!this.open || this.range) return;
+    const text = (e.target as HTMLInputElement).value.trim();
+    const d = parseTypedDay(text);
+    this.typedBad = !!text && !d;
+    if (!d || d === msToDay(this.ms) || this.disabledDay(d)) return;
+    this.value = dayToMs(d);
+    this.emit<DateChange>('mx-change', { value: dayToMs(d), day: d });
+  }
+
   protected willUpdate(changed: PropertyValues<this>) {
-    if (changed.has('open') && !this.open) this.hoverDay = null;
+    if (changed.has('open') && !this.open) { this.hoverDay = null; this.choosing = false; }
   }
 
   private grid() {
@@ -806,7 +856,8 @@ export class MxDatePicker extends MxElement {
 
   render() {
     const f = parts(this.focusDay);
-    const monthLabel = new Intl.DateTimeFormat(kitStrings.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(f.y, f.m, 1));
+    const monthLabel = capitalizeFirst(formatMonth(`${f.y}-${pad(f.m + 1)}`));
+    const months = this.isMonth || this.choosing;
     const has = this.isMonth ? !!this.ym : this.range ? this.start != null : this.ms != null;
     const pickLabel = this.isMonth ? kitStrings.pickMonth : kitStrings.pickDate;
     const hint = kitStrings.dateFormatHint || dateHint(kitStrings.locale);
@@ -824,7 +875,7 @@ export class MxDatePicker extends MxElement {
       ${this.note.line()}
       <mx-popover @mx-open=${(e: Event) => e.stopPropagation()}
         @mx-close=${(e: Event) => { e.stopPropagation(); const back = mayReturnFocus(this); this.open = false; if (back) this.trigger?.focus(); }}>
-        ${this.open && this.isMonth ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || this.hostLabel || pickLabel}
+        ${this.open && months ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || this.hostLabel || pickLabel}
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); } }}>
           <div class="top">
             <button class="nav" type="button" aria-label=${kitStrings.prevYear} @click=${() => { this.focusMonth = addMonthsYm(this.focusMonth, -12); }}><mx-icon name="chevron-left" size="14"></mx-icon></button>
@@ -832,19 +883,24 @@ export class MxDatePicker extends MxElement {
             <button class="nav" type="button" aria-label=${kitStrings.nextYear} @click=${() => { this.focusMonth = addMonthsYm(this.focusMonth, 12); }}><mx-icon name="chevron-right" size="14"></mx-icon></button>
           </div>
           ${this.monthGrid()}
-          <div class="foot">
+          <div class="foot" ?hidden=${this.choosing}>
             <button class="link" type="button" @click=${() => { const t = thisMonth(); this.focusMonth = t; this.commitMonth(t); }}>${kitStrings.thisMonth}</button>
             ${this.clearable && has ? html`<button class="link" type="button" @click=${() => this.commitMonth('')}>${kitStrings.clear}</button>` : nothing}
           </div>
         </div>` : this.open ? html`<div class="cal" id="${this.uid}-cal" role="dialog" aria-modal="false" aria-label=${this.label || this.hostLabel || pickLabel}
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); } }}>
-          <input class="typed" aria-label=${hint} placeholder=${hint}
+          <input class="typed" aria-label=${hint} placeholder=${hint} inputmode="numeric" autocomplete="off" aria-invalid=${this.typedBad ? 'true' : 'false'} aria-describedby=${this.typedBad ? `${this.uid}-bad` : nothing} @blur=${this.onTypedBlur}
             .value=${this.range ? '' : this.ms != null ? this.fmt(msToDay(this.ms), { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''}
             @input=${this.onTyped} @keydown=${this.onTypedKey} />
+          ${this.typedBad ? html`<p class="bad-date" id="${this.uid}-bad" role="alert">${kitFormat(kitStrings.dateInvalid, { format: hint })}</p>` : nothing}
           ${this.extras()}
+          ${this.range ? nothing : html`<div class="quick">${([[kitStrings.today, 0], [kitStrings.tomorrow, 1], [kitStrings.inAWeek, 7]] as const).map(([l, n]) => {
+            const d = addDaysD(todayD(), n);
+            return html`<button type="button" ?disabled=${this.disabledDay(d)} @click=${() => this.pick(d)}>${l}</button>`;
+          })}</div>`}
           <div class="top">
             <button class="nav" type="button" aria-label=${kitStrings.prevMonth} @click=${() => { this.focusDay = addMonthsD(this.focusDay, -1); }}><mx-icon name="chevron-left" size="14"></mx-icon></button>
-            <b id="${this.uid}-m" aria-live="polite">${monthLabel}</b>
+            <b id="${this.uid}-m" aria-live="polite"><button type="button" title=${kitStrings.chooseMonth} @click=${this.chooseMonth}>${monthLabel}</button></b>
             <button class="nav" type="button" aria-label=${kitStrings.nextMonth} @click=${() => { this.focusDay = addMonthsD(this.focusDay, 1); }}><mx-icon name="chevron-right" size="14"></mx-icon></button>
           </div>
           ${this.grid()}

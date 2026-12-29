@@ -24,7 +24,7 @@ export const COMPONENT_GROUPS: { title: string; tags: string[] }[] = [
   { title: 'Layout', tags: ['mx-tabs', 'mx-tab', 'mx-tab-panel', 'mx-accordion', 'mx-accordion-item'] },
   { title: 'Navigation', tags: ['mx-nav-item', 'mx-breadcrumbs'] },
   { title: 'Status', tags: ['mx-alert', 'mx-progress', 'mx-skeleton', 'mx-badge', 'mx-sync-indicator', 'mx-spinner'] },
-  { title: 'Display', tags: ['mx-avatar', 'mx-chip', 'mx-stat', 'mx-empty', 'mx-status-icon', 'mx-priority-icon', 'mx-illustration', 'mx-markdown'] },
+  { title: 'Display', tags: ['mx-avatar', 'mx-avatar-group', 'mx-chip', 'mx-stat', 'mx-empty', 'mx-status-icon', 'mx-priority-icon', 'mx-illustration', 'mx-markdown'] },
 ];
 
 export function navGroups(allTags: string[]): NavGroup[] {
