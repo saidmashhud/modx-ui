@@ -74,6 +74,24 @@ describe('mx-dialog', () => {
     await userEvent.click(button(el.querySelector('mx-dialog')!, kitStrings.discard));
     await until(() => !el.open);
   });
+
+  it('guard: closes freely until a field inside is changed, then asks; a new opening starts clean', async () => {
+    const { el } = await mount<MxDialog>('<mx-dialog guard heading="Edit" padded><mx-input label="Name"></mx-input></mx-dialog>');
+    const open = async () => { el.open = true; await until(() => native(el).open); };
+    await open();
+    await userEvent.keyboard('{Escape}');
+    await until(() => !el.open);
+    await open();
+    await userEvent.click(el.querySelector('mx-input')!.shadowRoot!.querySelector('input')!);
+    await userEvent.keyboard('A');
+    await userEvent.click(shadow(el, '.x'));
+    await until(() => el.querySelector('mx-dialog') && native(el.querySelector('mx-dialog')!).open);
+    await userEvent.click(button(el.querySelector('mx-dialog')!, kitStrings.discard));
+    await until(() => !el.open);
+    await open();
+    await userEvent.click(shadow(el, '.x'));
+    await until(() => !el.open);
+  });
 });
 
 describe('menus', () => {

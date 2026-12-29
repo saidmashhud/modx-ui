@@ -14,7 +14,7 @@ const choiceCss = css`
     border: 1px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--mx-on-accent);
     transition: background-color var(--mx-duration-color) var(--mx-ease-out), border-color var(--mx-duration-color) var(--mx-ease-out); }
   .row:hover .mark { border-color: var(--mx-text-muted); }
-  .label:empty { display: none; }
+  .label:empty, .label[hidden] { display: none; }
   :host([disabled]) .row, .row[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
   /* touch: the whole row is at least 44 px tall without changing the look */
   @media (pointer: coarse) { .row { min-height: 44px; align-items: center; } .mark { margin-block-start: 0; } }
@@ -38,6 +38,7 @@ export class MxCheckbox extends MxElement {
   static formAssociated = true;
   static properties = {
     checked: { type: Boolean, reflect: true },
+    label: { type: String },
     indeterminate: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
     name: { type: String, reflect: true },
@@ -47,6 +48,8 @@ export class MxCheckbox extends MxElement {
   };
   /** Checked. */
   declare checked: boolean;
+  /** Accessible name of a box with no visible text (a table's "select row"). */
+  declare label: string;
   /** Partly checked: a dash, `aria-checked="mixed"` (wins over `checked` for display). */
   declare indeterminate: boolean;
   /** Cannot be toggled. */
@@ -66,6 +69,7 @@ export class MxCheckbox extends MxElement {
   constructor() {
     super();
     this.checked = false;
+    this.label = '';
     this.indeterminate = false;
     this.disabled = false;
     this.name = '';
@@ -122,11 +126,11 @@ export class MxCheckbox extends MxElement {
 
   render() {
     const state = this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false';
-    return html`<span class="row" role="checkbox" tabindex=${this.off ? -1 : 0} aria-checked=${state}
+    return html`<span class="row" role="checkbox" aria-label=${this.label || nothing} tabindex=${this.off ? -1 : 0} aria-checked=${state}
       aria-disabled=${this.off ? 'true' : 'false'} aria-required=${this.required ? 'true' : nothing}
       @click=${() => this.toggle()} @keydown=${this.onKey}>
       <span class="mark" part="box">${validationAnchor}${this.indeterminate ? html`<mx-icon name="minus" size="12"></mx-icon>`
-        : this.checked ? html`<mx-icon name="check" size="12"></mx-icon>` : nothing}</span><span class="label"><slot></slot></span></span>`;
+        : this.checked ? html`<mx-icon name="check" size="12"></mx-icon>` : nothing}</span><span class="label" ?hidden=${!!this.label}><slot></slot></span></span>`;
   }
 }
 define('mx-checkbox', MxCheckbox);
