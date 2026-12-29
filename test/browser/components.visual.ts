@@ -52,6 +52,24 @@ describe.each(['dark', 'light'] as const)('%s theme', (theme) => {
   });
 });
 
+describe.each(['dark', 'light'] as const)('states, %s theme', (theme) => {
+  it('field notes, chips, danger', async () => {
+    await themed(theme);
+    const { root } = await mount(`<mx-input label="Имя" hint="Как в паспорте" required></mx-input>
+      <mx-input label="Пароль" type="password" value="secret"></mx-input>
+      <mx-input label="Вес" unit="кг" value="12" clearable></mx-input>
+      <mx-textarea label="Заметка" error="Заполните это поле" min-rows="2"></mx-textarea>
+      <mx-money-input label="Сумма" value="1200" currency="USD"></mx-money-input>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><mx-chip interactive>Все</mx-chip><mx-chip interactive selected removable>Дизайн</mx-chip><mx-chip color="#4cb782">Метка</mx-chip></div>
+      <div style="display:flex;gap:8px;align-items:center"><mx-button variant="danger" solid>Удалить</mx-button><mx-button pressed>Вкл</mx-button><mx-switch>Выкл</mx-switch><mx-switch checked>Вкл</mx-switch></div>
+      <div style="display:flex;gap:6px"><mx-status-icon status="in_progress"></mx-status-icon><mx-status-icon status="in_review"></mx-status-icon><mx-status-icon status="done"></mx-status-icon><mx-priority-icon priority="1"></mx-priority-icon></div>
+      <mx-stat label="Прибыль" tone="pos">+1 200</mx-stat>`,
+    { style: 'display:grid;gap:12px;padding:12px;width:320px;background:var(--mx-bg)' });
+    await settle();
+    await shot(root, `states-${theme}`);
+  });
+});
+
 /* wave 1: choices, combobox / multiselect, money, files, status, tabs, accordion */
 const PEOPLE = [{ value: 'ada', label: 'Ada Lovelace' }, { value: 'alan', label: 'Alan Turing' }, { value: 'grace', label: 'Grace Hopper' }];
 

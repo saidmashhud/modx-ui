@@ -46,7 +46,7 @@ export class MxNavItem extends MxElement {
       display: flex; align-items: center; gap: var(--mx-space-2); height: var(--mx-control-sm); padding: 0 var(--mx-space-2);
       border-radius: var(--mx-radius-md); color: var(--mx-text-muted); text-decoration: none; font-size: var(--mx-text-md);
       font-weight: var(--mx-weight-medium);
-      transition: background-color var(--mx-duration-fast) var(--mx-ease-out), color var(--mx-duration-fast) var(--mx-ease-out);
+      transition: background-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }
     a:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     :host([active]) a { background: var(--mx-surface-active); color: var(--mx-text); }

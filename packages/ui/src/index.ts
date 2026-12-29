@@ -9,6 +9,7 @@ export * from './combobox.js';
 export * from './money.js';
 export * from './file-drop.js';
 export * from './form-control.js';
+export * from './field.js';
 export * from './overlay.js';
 export * from './nav.js';
 export * from './layout.js';

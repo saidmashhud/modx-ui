@@ -30,6 +30,10 @@ export class MxButton extends MxElement {
     type: { type: String },
     label: { type: String },
     pressed: { type: Boolean, reflect: true },
+    toggle: { type: Boolean },
+    solid: { type: Boolean, reflect: true },
+    iconOnly: { type: Boolean, reflect: true, attribute: 'icon-only' },
+    collapse: { type: Boolean, reflect: true },
     hostLabel: { type: String, attribute: 'aria-label' },
     hostPressed: { type: String, attribute: 'aria-pressed' },
     expanded: { type: String, attribute: 'aria-expanded' },
@@ -37,8 +41,8 @@ export class MxButton extends MxElement {
   };
   /** primary (the call to action), secondary, ghost or danger. */
   declare variant: ButtonVariant;
-  /** sm, md (default) or lg. */
-  declare size: 'sm' | 'md' | 'lg';
+  /** sm, md (default), lg (as tall as a large field) or xl (a landing page's call to action). */
+  declare size: 'sm' | 'md' | 'lg' | 'xl';
   /** Icon before the label (an `ICONS` name). */
   declare icon: string;
   /** Icon after the label. */
@@ -58,10 +62,18 @@ export class MxButton extends MxElement {
   declare expanded: string | null;
   declare haspopup: string | null;
   private fc = new FormControl(this);
-  /** Accessible name for an icon-only button. */
+  /** Accessible name for an icon-only button (also its tooltip, unless an mx-tooltip explains it). */
   declare label: string;
   /** Toggle state (`aria-pressed`). */
   declare pressed: boolean;
+  /** The button switches something on and off: says `aria-pressed="false"` while not `pressed`. */
+  declare toggle: boolean;
+  /** With `variant="danger"`: filled, for the button that goes through with it. */
+  declare solid: boolean;
+  /** A square button with only its icon; give it a `label`. */
+  declare iconOnly: boolean;
+  /** `icon-only` on phones: the text is hidden and stays the accessible name. */
+  declare collapse: boolean;
 
   static shadowRootOptions = { ...MxElement.shadowRootOptions, delegatesFocus: true };
 
@@ -76,6 +88,10 @@ export class MxButton extends MxElement {
     this.type = 'button';
     this.label = '';
     this.pressed = false;
+    this.toggle = false;
+    this.solid = false;
+    this.iconOnly = false;
+    this.collapse = false;
     this.formDisabled = false;
   }
 
@@ -84,43 +100,57 @@ export class MxButton extends MxElement {
   formDisabledCallback(disabled: boolean) { this.formDisabled = disabled; }
 
   static styles = [base, spinner, css`
-    :host { display: inline-flex; }
+    :host { display: inline-flex; --fg: var(--mx-text); }
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: var(--mx-space-2);
       height: var(--mx-control-md); padding: 0 var(--mx-space-3); border-radius: var(--mx-radius-md);
-      border: 1px solid var(--mx-border-strong); background: var(--mx-surface-raised); color: var(--mx-text);
+      border: 1px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--fg);
       font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); letter-spacing: 0.005em; white-space: nowrap;
       cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; width: 100%; position: relative;
-      transition: background-color var(--mx-duration-fast) var(--mx-ease-out), border-color var(--mx-duration-fast) var(--mx-ease-out), color var(--mx-duration-fast) var(--mx-ease-out);
+      transition: background-color var(--mx-duration-color) var(--mx-ease-out), border-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }
-    button:hover { background: var(--mx-surface-overlay); }
-    button:active { background: var(--mx-surface-active); }
-    :host([pressed]) button { background: var(--mx-surface-active); color: var(--mx-text); }
+    button:hover { background: var(--mx-surface-control-hover); border-color: var(--mx-text-muted); }
+    button:active { background: linear-gradient(var(--mx-surface-active), var(--mx-surface-active)) var(--mx-surface-control); }
+    @media (prefers-reduced-motion: no-preference) { button:active { scale: 0.98; } }
+    :host([pressed]) button { background: linear-gradient(var(--mx-surface-active), var(--mx-surface-active)) var(--mx-surface-control); }
 
-    :host([variant='primary']) button { background: var(--mx-accent); border-color: transparent; color: var(--mx-on-accent); }
+    :host([variant='primary']) { --fg: var(--mx-on-accent); }
+    :host([variant='primary']) button { background: var(--mx-accent); border-color: transparent; }
+    :host([variant='primary']) ::slotted(mx-kbd), :host([variant='danger'][solid]) ::slotted(mx-kbd) { --mx-kbd-bg: rgba(255, 255, 255, 0.16); --mx-kbd-border: transparent; --mx-kbd-text: inherit; }
     :host([variant='primary']) button:hover { background: var(--mx-accent-hover); }
     :host([variant='primary']) button:active { background: var(--mx-accent-pressed); }
 
-    :host([variant='ghost']) button { background: transparent; border-color: transparent; color: var(--mx-text-muted); }
-    :host([variant='ghost']) button:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
-    :host([variant='ghost'][pressed]) button { background: var(--mx-surface-active); color: var(--mx-text); }
+    :host([variant='ghost']) { --fg: var(--mx-text-muted); }
+    :host([variant='ghost'][pressed]), :host([variant='ghost']:hover) { --fg: var(--mx-text); }
+    :host([variant='ghost']) button { background: transparent; border-color: transparent; }
+    :host([variant='ghost']) button:hover { background: var(--mx-surface-hover); }
+    :host([variant='ghost']) button:active, :host([variant='ghost'][pressed]) button { background: var(--mx-surface-active); }
 
-    :host([variant='danger']) button { background: transparent; border-color: color-mix(in srgb, var(--mx-danger) 45%, transparent); color: var(--mx-danger); }
+    :host([variant='danger']) { --fg: var(--mx-danger-text); }
+    :host([variant='danger']) button { background: transparent; border-color: color-mix(in oklab, var(--mx-danger-text) 45%, transparent); }
     /* hover: a faint wash, and the text a step towards --mx-text so it keeps 4.5:1 on the wash (both themes) */
-    :host([variant='danger']) button:hover { background: color-mix(in srgb, var(--mx-danger) 8%, transparent); color: color-mix(in srgb, var(--mx-danger) 80%, var(--mx-text)); }
+    :host([variant='danger']:hover) { --fg: color-mix(in oklab, var(--mx-danger-text) 85%, var(--mx-text)); }
+    :host([variant='danger']) button:hover { background: var(--mx-danger-subtle); border-color: var(--mx-danger-text); }
+    :host([variant='danger'][solid]) { --fg: var(--mx-on-danger); }
+    :host([variant='danger'][solid]) button { background: var(--mx-danger-fill); border-color: transparent; }
+    :host([variant='danger'][solid]) button:hover { background: color-mix(in oklab, var(--mx-danger-fill) 88%, #000); }
 
     :host([size='sm']) button { height: var(--mx-control-sm); padding: 0 var(--mx-space-2); font-size: var(--mx-text-sm); gap: var(--mx-space-1); }
-    :host([size='lg']) button {
+    :host([size='lg']) button { height: var(--mx-control-lg); padding: 0 var(--mx-space-4); }
+    :host([size='xl']) button {
       height: var(--mx-control-xl); padding: 0 var(--mx-space-8); font-size: var(--mx-text-lg); font-weight: var(--mx-weight-light);
       text-transform: uppercase; letter-spacing: 0.02em; border-radius: var(--mx-radius-lg);
     }
+    .text { display: contents; }
     :host([icon-only]) button { padding: 0; width: var(--mx-control-md); }
     :host([icon-only][size='sm']) button { width: var(--mx-control-sm); }
+    :host([icon-only][size='lg']) button { width: var(--mx-control-lg); }
     /* collapse: label hidden on phones (kept as the accessible name), icon-only look */
     @media (max-width: 720px) {
       :host([collapse]) button { padding: 0; width: var(--mx-control-md); }
       :host([collapse][size='sm']) button { width: var(--mx-control-sm); }
-      :host([collapse]) slot { display: none; }
+      /* clipped, not display: none: the text keeps naming the button */
+      :host([collapse]) .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     }
 
     /* Touch: the hit area grows to at least 44 × 44 px around small buttons without changing how they look. */
@@ -130,7 +160,10 @@ export class MxButton extends MxElement {
     }
 
     :host([disabled]) button, :host([loading]) button { opacity: 0.5; cursor: default; pointer-events: none; }
-    .spinner { width: 12px; height: 12px; }
+    /* loading: the label stays in place (and in the name), invisible, so the button keeps its width */
+    :host([loading]) button { color: transparent; }
+    :host([loading]) ::slotted(*) { opacity: 0; }
+    .spinner { position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; color: var(--fg); }
     ::slotted(mx-kbd) { margin-inline-start: var(--mx-space-1); }
   `];
 
@@ -149,15 +182,17 @@ export class MxButton extends MxElement {
       type="button"
       ?disabled=${this.disabled || this.formDisabled}
       aria-busy=${this.loading ? 'true' : 'false'}
-      aria-pressed=${this.hasAttribute('pressed') || this.pressed ? 'true' : this.hostPressed || nothing}
+      aria-pressed=${this.pressed ? 'true' : this.hostPressed || (this.toggle ? 'false' : nothing)}
+      title=${this.iconOnly && !this.description && !this.closest('mx-tooltip') ? this.label || this.hostLabel || nothing : nothing}
       aria-expanded=${this.expanded || nothing}
       aria-haspopup=${this.haspopup || nothing}
       aria-label=${this.label || this.hostLabel || nothing}
       aria-description=${this.description || nothing}
       @click=${this.onClick}
     >
-      ${this.loading ? html`<span class="spinner" aria-hidden="true"></span>` : this.icon ? html`<mx-icon name=${this.icon}></mx-icon>` : nothing}
-      <slot></slot>
+      ${this.loading ? html`<span class="spinner" aria-hidden="true"></span>` : nothing}
+      ${this.icon ? html`<mx-icon name=${this.icon}></mx-icon>` : nothing}
+      <span class="text"><slot></slot></span>
       ${this.iconEnd ? html`<mx-icon name=${this.iconEnd}></mx-icon>` : nothing}
     </button>`;
   }

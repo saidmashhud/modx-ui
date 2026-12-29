@@ -74,6 +74,8 @@ export const ICONS: Record<string, SVGTemplateResult> = {
   bell: svg`<path d="M4 11.25V7a4 4 0 0 1 8 0v4.25l1.25 1.25H2.75z"/><path d="M6.5 14h3"/>`,
   'arrow-left': svg`<path d="M13 8H3M7 4 3 8l4 4"/>`,
   info: svg`<circle cx="8" cy="8" r="5.75"/><path d="M8 7.25v3.5"/><circle cx="8" cy="5.1" r=".75" fill="currentColor" stroke="none"/>`,
+  eye: svg`<path d="M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z"/><circle cx="8" cy="8" r="2"/>`,
+  'eye-off': svg`<path d="M6.4 4A5.9 5.9 0 0 1 8 3.75c4 0 6.25 4.25 6.25 4.25a11 11 0 0 1-1.7 2.2M9.9 12a5.7 5.7 0 0 1-1.9.25C4 12.25 1.75 8 1.75 8A11 11 0 0 1 4.3 5.05M6.6 6.6a2 2 0 0 0 2.8 2.8M2.5 2.5l11 11"/>`,
   alert: svg`<circle cx="8" cy="8" r="5.75"/><path d="M8 4.75v3.75"/><circle cx="8" cy="10.9" r=".75" fill="currentColor" stroke="none"/>`,
   shield: svg`<path d="M8 1.75 13 3.5v4.25c0 3-2.25 5.25-5 6.5-2.75-1.25-5-3.5-5-6.5V3.5z"/>`,
   redo: svg`<path d="m10.5 3.5 2.75 2.75L10.5 9"/><path d="M13.25 6.25h-6.5a3.5 3.5 0 0 0 0 7H10"/>`,

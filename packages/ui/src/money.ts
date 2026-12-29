@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { base, define, kitFormat, kitStrings, MxElement, nextId } from './base.js';
 import { FormControl } from './form-control.js';
+import { fieldCss, FieldNote, requiredMark } from './field.js';
 import './icons.js';
 
 /* ───────────── money helpers ───────────── */
@@ -135,6 +136,7 @@ export class MxMoneyInput extends MxElement {
     label: { type: String },
     placeholder: { type: String },
     error: { type: String },
+    hint: { type: String },
     required: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
     signed: { type: Boolean },
@@ -161,6 +163,8 @@ export class MxMoneyInput extends MxElement {
   declare placeholder: string;
   /** Error text under the field (`role="alert"`, `aria-invalid`). */
   declare error: string;
+  /** A quiet line under the field (an error takes its place). */
+  declare hint: string;
   /** Must not be empty (form validity). */
   declare required: boolean;
   declare disabled: boolean;
@@ -178,6 +182,7 @@ export class MxMoneyInput extends MxElement {
   declare formDisabled: boolean;
   private uid = nextId('money');
   private fc = new FormControl(this);
+  private note = new FieldNote(this, () => (this.required && !this.value ? kitStrings.valueMissing : this.range()?.message ?? ''));
   private committed = '';
   /** The value changed by typing (not from outside): keep the text as typed. */
   private typed = false;
@@ -194,6 +199,7 @@ export class MxMoneyInput extends MxElement {
     this.label = '';
     this.placeholder = '';
     this.error = '';
+    this.hint = '';
     this.required = false;
     this.disabled = false;
     this.signed = false;
@@ -229,6 +235,7 @@ export class MxMoneyInput extends MxElement {
   formResetCallback() {
     this.value = this.getAttribute('value') ?? '';
     this.currency = this.getAttribute('currency') ?? '';
+    this.note.reset();
   }
   formDisabledCallback(disabled: boolean) { this.formDisabled = disabled; }
   formStateRestoreCallback(state: unknown) {
@@ -332,16 +339,9 @@ export class MxMoneyInput extends MxElement {
     this.emit<MoneyChange>('mx-change', this.detail());
   }
 
-  static styles = [base, css`
+  static styles = [base, fieldCss, css`
     :host { display: block; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
-    .control {
-      display: flex; align-items: center; gap: var(--mx-space-2); padding-inline: var(--mx-space-3) var(--mx-space-1);
-      border: 1px solid var(--mx-border-strong); border-radius: var(--mx-radius-md); background: var(--mx-surface); color: var(--mx-text-muted);
-      transition: border-color var(--mx-duration-fast) var(--mx-ease-out), box-shadow var(--mx-duration-fast) var(--mx-ease-out);
-    }
-    .control:focus-within { border-color: var(--mx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mx-accent) 25%, transparent); }
+    .control { display: flex; align-items: center; gap: var(--mx-space-2); padding-inline: var(--mx-space-3) var(--mx-space-1); color: var(--mx-text-muted); }
     :host([disabled]) .control, .control.off { opacity: 0.5; }
     input { flex: 1; min-width: 0; height: calc(var(--mx-control-md) - 2px); border: 0; outline: 0; padding: 0; background: transparent;
       color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); font-variant-numeric: tabular-nums; text-align: end; }
@@ -357,7 +357,6 @@ export class MxMoneyInput extends MxElement {
     select:focus-visible { box-shadow: var(--mx-focus-ring); }
     .cur mx-icon { position: absolute; inset-inline-end: 4px; pointer-events: none; color: var(--mx-text-muted); }
     .code { padding-inline: var(--mx-space-2); font-size: var(--mx-text-sm); font-weight: var(--mx-weight-medium); color: var(--mx-text-secondary); }
-    .error { color: var(--mx-danger); font-size: var(--mx-text-sm); }
   `];
 
   render() {
@@ -365,12 +364,12 @@ export class MxMoneyInput extends MxElement {
     const names = (() => { try { return new Intl.DisplayNames(this.loc, { type: 'currency' }); } catch { return null; } })();
     const zero = formatMoney('0', this.loc, this.digits, true);
     return html`<div class="field">
-      ${this.label ? html`<label id="${this.uid}-l" for="${this.uid}-in">${this.label}</label>` : nothing}
-      <div class="control ${off ? 'off' : ''}" part="control">
+      ${this.label ? html`<label id="${this.uid}-l" for="${this.uid}-in">${this.label}${requiredMark(this.required)}</label>` : nothing}
+      <div class="control ${off ? 'off' : ''} ${this.note.error ? 'bad' : ''}" part="control">
         <input id="${this.uid}-in" part="input" inputmode="decimal" autocomplete="off" spellcheck="false" .value=${this.text}
           placeholder=${this.placeholder || zero} ?disabled=${off} ?required=${this.required}
-          aria-invalid=${this.error || this.range() ? 'true' : 'false'} aria-label=${this.label ? nothing : this.placeholder || kitStrings.currency}
-          aria-describedby="${this.uid}-c"
+          aria-invalid=${this.note.error || this.range() ? 'true' : 'false'} aria-label=${this.label ? nothing : this.placeholder || kitStrings.currency}
+          aria-describedby="${this.uid}-c ${this.note.id}"
           @input=${this.onInput} @blur=${this.commit}
           @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.commit(); }} />
         ${this.currencies.length > 1
@@ -379,7 +378,7 @@ export class MxMoneyInput extends MxElement {
             </select><mx-icon name="chevron-down" size="12"></mx-icon></span>`
           : html`<span class="code" part="currency" id="${this.uid}-c" title=${names?.of(this.code) ?? this.code}>${this.code}</span>`}
       </div>
-      ${this.error ? html`<span class="error" role="alert">${this.error}</span>` : nothing}
+      ${this.note.line()}
     </div>`;
   }
 }

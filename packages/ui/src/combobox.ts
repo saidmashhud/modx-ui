@@ -3,6 +3,7 @@ import { base, define, kitStrings, MxElement, nextId, spinner, deepActive, mayRe
 import { FormControl, formDataOf } from './form-control.js';
 import { isPhone, position, type CommandItem, type MxCommandList, type MxPopover } from './overlay.js';
 import './overlay.js';
+import { fieldCss, FieldNote, requiredMark } from './field.js';
 import './icons.js';
 
 export interface ComboOption { value: string; label: string; hint?: string; icon?: string; keywords?: string; disabled?: boolean }
@@ -29,18 +30,12 @@ export function matchOptions(options: readonly ComboOption[], query: string): Co
 const comboCss = css`
   :host { display: inline-block; min-width: 0; vertical-align: middle; }
   :host([block]) { display: block; }
-  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  label { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
   .control {
     box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: var(--mx-space-1); min-height: var(--mx-control-md);
-    padding-block: 2px; padding-inline: var(--mx-space-3) var(--mx-space-2); border: 1px solid var(--mx-border-strong);
-    border-radius: var(--mx-radius-md); background: var(--mx-surface); color: var(--mx-text-muted); cursor: text;
-    transition: border-color var(--mx-duration-fast) var(--mx-ease-out), box-shadow var(--mx-duration-fast) var(--mx-ease-out);
+    padding-block: 2px; padding-inline: var(--mx-space-3) var(--mx-space-2); color: var(--mx-text-muted); cursor: text;
   }
   :host([size='sm']) .control { min-height: var(--mx-control-sm); padding-inline-start: var(--mx-space-2); }
   :host([size='lg']) .control { min-height: var(--mx-control-lg); }
-  .control:hover { border-color: var(--mx-text-faint); }
-  .control:focus-within, .control.open { border-color: var(--mx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mx-accent) 25%, transparent); }
   :host([disabled]) .control, .control.off { opacity: 0.5; pointer-events: none; }
   input {
     flex: 1 1 6ch; min-width: 4ch; height: calc(var(--mx-control-md) - 6px); border: 0; outline: 0; padding: 0; background: transparent;
@@ -104,6 +99,8 @@ export abstract class MxComboField extends MxElement {
     name: { type: String, reflect: true },
     label: { type: String },
     placeholder: { type: String },
+    error: { type: String },
+    hint: { type: String },
     required: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
     size: { type: String, reflect: true },
@@ -126,6 +123,10 @@ export abstract class MxComboField extends MxElement {
   declare label: string;
   /** Shown in the empty field. */
   declare placeholder: string;
+  /** Error text under the field (`role="alert"`, `aria-invalid`). */
+  declare error: string;
+  /** A quiet line under the field (an error takes its place). */
+  declare hint: string;
   /** Something must be chosen (form validity). */
   declare required: boolean;
   /** Cannot be used. */
@@ -148,6 +149,7 @@ export abstract class MxComboField extends MxElement {
   declare formDisabled: boolean;
   protected uid = nextId('cb');
   protected fc = new FormControl(this);
+  protected note = new FieldNote(this, () => (this.required && !this.chosen.length ? kitStrings.valueMissing : ''));
   /** Labels of options chosen earlier (async results come and go; a chosen value keeps its label). */
   protected known = new Map<string, ComboOption>();
   private filterTimer?: ReturnType<typeof setTimeout>;
@@ -161,6 +163,8 @@ export abstract class MxComboField extends MxElement {
     this.name = '';
     this.label = '';
     this.placeholder = '';
+    this.error = '';
+    this.hint = '';
     this.required = false;
     this.disabled = false;
     this.size = 'md';
@@ -176,7 +180,7 @@ export abstract class MxComboField extends MxElement {
     this.formDisabled = false;
   }
 
-  static styles = [base, spinner, comboCss];
+  static styles = [base, spinner, fieldCss, comboCss];
 
   /** Several values (mx-multiselect). */
   protected abstract readonly multi: boolean;
@@ -405,14 +409,15 @@ export abstract class MxComboField extends MxElement {
     const list = this.shown;
     const items: CommandItem[] = list.map((o) => ({ value: o.value, label: o.label, hint: o.hint, icon: o.icon, disabled: o.disabled }));
     return html`<div class="field" @focusout=${this.onFocusOut}>
-      ${this.label ? html`<label id="${this.uid}-l" for="${this.uid}-in">${this.label}</label>` : nothing}
-      <div class="control ${this.open ? 'open' : ''} ${this.off ? 'off' : ''}" part="control"
+      ${this.label ? html`<label id="${this.uid}-l" for="${this.uid}-in">${this.label}${requiredMark(this.required)}</label>` : nothing}
+      <div class="control ${this.open ? 'open' : ''} ${this.off ? 'off' : ''} ${this.note.error ? 'bad' : ''}" part="control"
         @click=${(e: Event) => { if ((e.target as Element).closest('button')) return; this.input?.focus(); this.show(); }}>
         ${this.fieldContent()}
         ${this.loading ? html`<span class="spinner spin" aria-hidden="true"></span>` : nothing}
         <button class="chev" type="button" tabindex="-1" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()}
           @click=${() => { if (this.open) this.hide(); else { this.input?.focus(); this.show(); } }}><mx-icon name="chevron-down" size="14"></mx-icon></button>
       </div>
+      ${this.note.line()}
       ${this.sheet ? html`<mx-popover @mx-open=${(e: Event) => e.stopPropagation()}
         @mx-close=${(e: Event) => { e.stopPropagation(); const back = mayReturnFocus(this); this.closed(); this.sheet = false; if (back) this.input?.focus(); }}>
         ${this.open ? html`${this.listHeader()}<mx-command-list id="${this.uid}-sheet" nofilter .items=${items} .selected=${this.chosen} ?multiple=${this.multi}
@@ -463,7 +468,7 @@ export class MxCombobox extends MxComboField {
   }
 
   protected get chosen(): string[] { return this.value ? [this.value] : []; }
-  formResetCallback() { this.value = this.getAttribute('value') ?? ''; }
+  formResetCallback() { this.value = this.getAttribute('value') ?? ''; this.note.reset(); }
   formStateRestoreCallback(state: unknown) { if (typeof state === 'string') this.value = state; }
 
   /** The chosen option (also when it is no longer among `options`). */
@@ -494,7 +499,7 @@ export class MxCombobox extends MxComboField {
       <input id="${this.uid}-in" role="combobox" .value=${text} placeholder=${this.placeholder || (ro ? kitStrings.select : kitStrings.search)}
         autocomplete="off" spellcheck="false" ?readonly=${ro} ?disabled=${this.off}
         aria-autocomplete="list" aria-haspopup="listbox" aria-expanded=${a.expanded} aria-controls=${a.controls ?? nothing}
-        aria-activedescendant=${a.activedescendant ?? nothing} aria-required=${this.required ? 'true' : nothing}
+        aria-activedescendant=${a.activedescendant ?? nothing} aria-required=${this.required ? 'true' : nothing} aria-invalid=${this.note.invalid} aria-describedby=${this.note.describedBy}
         aria-label=${this.label ? nothing : this.placeholder || kitStrings.search}
         @input=${(e: Event) => this.onInputEvent(e)} @keydown=${(e: KeyboardEvent) => this.onKey(e)} />
       ${this.clearable && this.value && !this.required ? html`<button class="x" type="button" aria-label=${kitStrings.clear}
@@ -542,7 +547,7 @@ export class MxMultiselect extends MxComboField {
   }
 
   protected get chosen(): string[] { return this.values ?? []; }
-  formResetCallback() { this.values = []; }
+  formResetCallback() { this.values = []; this.note.reset(); }
   formStateRestoreCallback(state: unknown) {
     if (typeof FormData !== 'undefined' && state instanceof FormData) this.values = state.getAll(this.name).filter((v): v is string => typeof v === 'string');
   }
@@ -607,7 +612,7 @@ export class MxMultiselect extends MxComboField {
         placeholder=${this.chosen.length ? '' : this.placeholder || (ro ? kitStrings.select : kitStrings.search)}
         autocomplete="off" spellcheck="false" ?readonly=${ro} ?disabled=${this.off}
         aria-autocomplete="list" aria-haspopup="listbox" aria-expanded=${a.expanded} aria-controls=${a.controls ?? nothing}
-        aria-activedescendant=${a.activedescendant ?? nothing} aria-required=${this.required ? 'true' : nothing}
+        aria-activedescendant=${a.activedescendant ?? nothing} aria-required=${this.required ? 'true' : nothing} aria-invalid=${this.note.invalid} aria-describedby=${this.note.describedBy}
         aria-label=${this.label ? nothing : this.placeholder || kitStrings.search}
         @input=${(e: Event) => { this.setQuery((e.target as HTMLInputElement).value); if (!this.open) this.show(); }}
         @keydown=${(e: KeyboardEvent) => this.onKey(e)} />`;

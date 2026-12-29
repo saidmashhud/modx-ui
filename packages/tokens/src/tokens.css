@@ -36,7 +36,8 @@
   --mx-pink-500: #f26ba5;
 
   /* typography */
-  --mx-font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Latin and Cyrillic in one face: a heading that mixes them ("Запуск на 3G") stays in one font */
+  --mx-font-display: "Geologica Variable", "Geologica", ui-sans-serif, system-ui, sans-serif;
   --mx-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   /* No monospace family: identifiers, code, numbers and eyebrows use the sans with tabular figures
      (font-variant-numeric: tabular-nums), so columns of digits still line up. */
@@ -89,6 +90,8 @@
 
   /* motion */
   --mx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* colour, border and opacity changes: kept for reduced motion, where everything that moves or scales stops */
+  --mx-duration-color: 90ms;
   --mx-duration-fast: 90ms;
   --mx-duration-base: 160ms;
   --mx-duration-slow: 240ms;
@@ -128,8 +131,8 @@
   --mx-surface: var(--mx-gray-900);
   --mx-surface-raised: var(--mx-gray-850);
   --mx-surface-overlay: var(--mx-gray-800);
-  --mx-surface-hover: rgba(255, 255, 255, 0.045);
-  --mx-surface-active: rgba(255, 255, 255, 0.075);
+  --mx-surface-hover: rgba(255, 255, 255, 0.07);
+  --mx-surface-active: rgba(255, 255, 255, 0.11);
   --mx-surface-selected: rgba(71, 67, 255, 0.16);
   --mx-border: rgba(255, 255, 255, 0.08);
   --mx-border-strong: rgba(255, 255, 255, 0.14);
@@ -142,13 +145,35 @@
   --mx-accent-pressed: var(--mx-indigo-700);
   --mx-accent-text: var(--mx-indigo-200);
   --mx-on-accent: var(--mx-gray-0);
-  --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-indigo-400);
-  --mx-shadow-popover: 0 0 0 1px var(--mx-border-strong), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --mx-shadow-dialog: 0 0 0 1px var(--mx-border-strong), 0 24px 64px rgba(0, 0, 0, 0.55);
+  --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
+  --mx-shadow-popover: 0 0 0 1px var(--mx-border-strong), 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --mx-shadow-dialog: 0 0 0 1px var(--mx-border-strong), 0 4px 12px rgba(0, 0, 0, 0.35), 0 24px 64px rgba(0, 0, 0, 0.5);
   --mx-backdrop: rgba(10, 10, 12, 0.6);
   --mx-danger: var(--mx-red-500);
   --mx-success: var(--mx-green-500);
   --mx-warning: var(--mx-orange-500);
+  /* fields and secondary buttons; their border stands out more than a divider */
+  --mx-surface-control: var(--mx-gray-850);
+  --mx-surface-control-hover: #303135;
+  --mx-border-control: rgba(255, 255, 255, 0.25);
+  /* --mx-success / -warning / -danger fill bars and charts; text and icons take -text, washes -subtle */
+  --mx-success-text: var(--mx-green-500);
+  --mx-warning-text: var(--mx-orange-500);
+  --mx-danger-text: #f47a7e;
+  --mx-danger-fill: var(--mx-red-600);
+  --mx-on-danger: var(--mx-gray-0);
+  --mx-accent-subtle: color-mix(in oklab, var(--mx-accent) 14%, transparent);
+  --mx-success-subtle: color-mix(in oklab, var(--mx-success) 14%, transparent);
+  --mx-warning-subtle: color-mix(in oklab, var(--mx-warning) 14%, transparent);
+  --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 14%, transparent);
+  --mx-status-progress: var(--mx-yellow-500);
+  --mx-status-review: var(--mx-green-500);
+  --mx-status-done: var(--mx-focus);
+  --mx-focus: #7b78ff;
+  /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
+  --mx-accent-edge: rgba(255, 255, 255, 0.28);
+  --mx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --mx-scrollbar: rgba(255, 255, 255, 0.28);
 }
 
 /* data-theme="dark" on a section of a light page (the root is dark by default): the dark semantic layer again.
@@ -160,8 +185,8 @@
   --mx-surface: var(--mx-gray-900);
   --mx-surface-raised: var(--mx-gray-850);
   --mx-surface-overlay: var(--mx-gray-800);
-  --mx-surface-hover: rgba(255, 255, 255, 0.045);
-  --mx-surface-active: rgba(255, 255, 255, 0.075);
+  --mx-surface-hover: rgba(255, 255, 255, 0.07);
+  --mx-surface-active: rgba(255, 255, 255, 0.11);
   --mx-surface-selected: rgba(71, 67, 255, 0.16);
   --mx-border: rgba(255, 255, 255, 0.08);
   --mx-border-strong: rgba(255, 255, 255, 0.14);
@@ -174,13 +199,35 @@
   --mx-accent-pressed: var(--mx-indigo-700);
   --mx-accent-text: var(--mx-indigo-200);
   --mx-on-accent: var(--mx-gray-0);
-  --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-indigo-400);
-  --mx-shadow-popover: 0 0 0 1px var(--mx-border-strong), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --mx-shadow-dialog: 0 0 0 1px var(--mx-border-strong), 0 24px 64px rgba(0, 0, 0, 0.55);
+  --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
+  --mx-shadow-popover: 0 0 0 1px var(--mx-border-strong), 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --mx-shadow-dialog: 0 0 0 1px var(--mx-border-strong), 0 4px 12px rgba(0, 0, 0, 0.35), 0 24px 64px rgba(0, 0, 0, 0.5);
   --mx-backdrop: rgba(10, 10, 12, 0.6);
   --mx-danger: var(--mx-red-500);
   --mx-success: var(--mx-green-500);
   --mx-warning: var(--mx-orange-500);
+  /* fields and secondary buttons; their border stands out more than a divider */
+  --mx-surface-control: var(--mx-gray-850);
+  --mx-surface-control-hover: #303135;
+  --mx-border-control: rgba(255, 255, 255, 0.25);
+  /* --mx-success / -warning / -danger fill bars and charts; text and icons take -text, washes -subtle */
+  --mx-success-text: var(--mx-green-500);
+  --mx-warning-text: var(--mx-orange-500);
+  --mx-danger-text: #f47a7e;
+  --mx-danger-fill: var(--mx-red-600);
+  --mx-on-danger: var(--mx-gray-0);
+  --mx-accent-subtle: color-mix(in oklab, var(--mx-accent) 14%, transparent);
+  --mx-success-subtle: color-mix(in oklab, var(--mx-success) 14%, transparent);
+  --mx-warning-subtle: color-mix(in oklab, var(--mx-warning) 14%, transparent);
+  --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 14%, transparent);
+  --mx-status-progress: var(--mx-yellow-500);
+  --mx-status-review: var(--mx-green-500);
+  --mx-status-done: var(--mx-focus);
+  --mx-focus: #7b78ff;
+  /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
+  --mx-accent-edge: rgba(255, 255, 255, 0.28);
+  --mx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --mx-scrollbar: rgba(255, 255, 255, 0.28);
 }
 
 :root[data-theme="light"],
@@ -192,8 +239,8 @@
   --mx-surface: var(--mx-gray-0);
   --mx-surface-raised: var(--mx-gray-0);
   --mx-surface-overlay: var(--mx-gray-0);
-  --mx-surface-hover: rgba(29, 30, 31, 0.04);
-  --mx-surface-active: rgba(29, 30, 31, 0.07);
+  --mx-surface-hover: rgba(29, 30, 31, 0.06);
+  --mx-surface-active: rgba(29, 30, 31, 0.1);
   --mx-surface-selected: rgba(71, 67, 255, 0.1);
   --mx-border: var(--mx-gray-200);
   --mx-border-strong: var(--mx-gray-300);
@@ -202,13 +249,35 @@
   /* WCAG on white and --mx-bg: muted ≥ 4.5:1 (body text), faint ≥ 3:1 (placeholders, hints — never the only
    * carrier of meaning), danger ≥ 4.5:1 (error messages). Checked in test/contrast.test.ts. */
   --mx-text-muted: var(--mx-gray-550);
-  --mx-text-faint: var(--mx-gray-450);
+  --mx-text-faint: #808185;
   --mx-danger: var(--mx-red-600);
   --mx-accent-text: var(--mx-indigo-700);
-  --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-indigo-500);
-  --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 12px 32px rgba(29, 30, 31, 0.14);
-  --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 24px 64px rgba(29, 30, 31, 0.2);
+  --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
+  --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 2px 4px rgba(29, 30, 31, 0.06), 0 12px 32px rgba(29, 30, 31, 0.12);
+  --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 4px 12px rgba(29, 30, 31, 0.08), 0 24px 64px rgba(29, 30, 31, 0.18);
   --mx-backdrop: rgba(29, 30, 31, 0.35);
+  /* fields and secondary buttons; their border stands out more than a divider */
+  --mx-surface-control: var(--mx-gray-0);
+  --mx-surface-control-hover: var(--mx-gray-75);
+  --mx-border-control: #a9aaae;
+  /* --mx-success / -warning / -danger fill bars and charts; text and icons take -text, washes -subtle */
+  --mx-success-text: #1f7a4d;
+  --mx-warning-text: #9c520c;
+  --mx-danger-text: #b9262c;
+  --mx-danger-fill: var(--mx-red-600);
+  --mx-on-danger: var(--mx-gray-0);
+  --mx-accent-subtle: color-mix(in oklab, var(--mx-accent) 10%, transparent);
+  --mx-success-subtle: color-mix(in oklab, var(--mx-success) 10%, transparent);
+  --mx-warning-subtle: color-mix(in oklab, var(--mx-warning) 10%, transparent);
+  --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 10%, transparent);
+  --mx-status-progress: #a87400;
+  --mx-status-review: #1f7a4d;
+  --mx-status-done: var(--mx-indigo-500);
+  --mx-focus: var(--mx-indigo-500);
+  /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
+  --mx-accent-edge: transparent;
+  --mx-shadow-raised: 0 1px 2px rgba(29, 30, 31, 0.08), 0 2px 8px rgba(29, 30, 31, 0.05);
+  --mx-scrollbar: rgba(29, 30, 31, 0.32);
 }
 
 /* data-theme="auto": the light theme while the system asks for it (prefers-color-scheme), dark otherwise. Same values
@@ -222,8 +291,8 @@
     --mx-surface: var(--mx-gray-0);
     --mx-surface-raised: var(--mx-gray-0);
     --mx-surface-overlay: var(--mx-gray-0);
-    --mx-surface-hover: rgba(29, 30, 31, 0.04);
-    --mx-surface-active: rgba(29, 30, 31, 0.07);
+    --mx-surface-hover: rgba(29, 30, 31, 0.06);
+    --mx-surface-active: rgba(29, 30, 31, 0.1);
     --mx-surface-selected: rgba(71, 67, 255, 0.1);
     --mx-border: var(--mx-gray-200);
     --mx-border-strong: var(--mx-gray-300);
@@ -232,15 +301,50 @@
     /* WCAG on white and --mx-bg: muted ≥ 4.5:1 (body text), faint ≥ 3:1 (placeholders, hints — never the only
      * carrier of meaning), danger ≥ 4.5:1 (error messages). Checked in test/contrast.test.ts. */
     --mx-text-muted: var(--mx-gray-550);
-    --mx-text-faint: var(--mx-gray-450);
+    --mx-text-faint: #808185;
     --mx-danger: var(--mx-red-600);
     --mx-accent-text: var(--mx-indigo-700);
-    --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-indigo-500);
-    --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 12px 32px rgba(29, 30, 31, 0.14);
-    --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 24px 64px rgba(29, 30, 31, 0.2);
+    --mx-focus-ring: 0 0 0 2px var(--mx-bg), 0 0 0 4px var(--mx-focus);
+    --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 2px 4px rgba(29, 30, 31, 0.06), 0 12px 32px rgba(29, 30, 31, 0.12);
+    --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 4px 12px rgba(29, 30, 31, 0.08), 0 24px 64px rgba(29, 30, 31, 0.18);
     --mx-backdrop: rgba(29, 30, 31, 0.35);
+    /* fields and secondary buttons; their border stands out more than a divider */
+    --mx-surface-control: var(--mx-gray-0);
+    --mx-surface-control-hover: var(--mx-gray-75);
+    --mx-border-control: #a9aaae;
+    /* --mx-success / -warning / -danger fill bars and charts; text and icons take -text, washes -subtle */
+    --mx-success-text: #1f7a4d;
+    --mx-warning-text: #9c520c;
+    --mx-danger-text: #b9262c;
+    --mx-danger-fill: var(--mx-red-600);
+    --mx-on-danger: var(--mx-gray-0);
+    --mx-accent-subtle: color-mix(in oklab, var(--mx-accent) 10%, transparent);
+    --mx-success-subtle: color-mix(in oklab, var(--mx-success) 10%, transparent);
+    --mx-warning-subtle: color-mix(in oklab, var(--mx-warning) 10%, transparent);
+    --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 10%, transparent);
+    --mx-status-progress: #a87400;
+    --mx-status-review: #1f7a4d;
+    --mx-status-done: var(--mx-indigo-500);
+    --mx-focus: var(--mx-indigo-500);
+    /* a light rim on accent fills (checkbox, switch): the accent alone is under 3:1 on graphite */
+    --mx-accent-edge: transparent;
+    --mx-shadow-raised: 0 1px 2px rgba(29, 30, 31, 0.08), 0 2px 8px rgba(29, 30, 31, 0.05);
+    --mx-scrollbar: rgba(29, 30, 31, 0.32);
   }
 }
+
+/* The system asks for more contrast: control borders reach 3:1, dividers and secondary text get stronger. */
+@media (prefers-contrast: more) {
+  :root, [data-theme="dark"] { --mx-border: rgba(255, 255, 255, 0.2); --mx-border-strong: rgba(255, 255, 255, 0.4); --mx-border-control: rgba(255, 255, 255, 0.4); --mx-text-muted: var(--mx-gray-300); --mx-text-faint: var(--mx-gray-400); }
+  :root[data-theme="light"], [data-theme="light"] { --mx-border: var(--mx-gray-300); --mx-border-strong: #7d7e82; --mx-border-control: #7d7e82; --mx-text-muted: var(--mx-gray-600); --mx-text-faint: var(--mx-gray-550); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: light) {
+  :root[data-theme="auto"], [data-theme="auto"] { --mx-border: var(--mx-gray-300); --mx-border-strong: #7d7e82; --mx-border-control: #7d7e82; --mx-text-muted: var(--mx-gray-600); --mx-text-faint: var(--mx-gray-550); }
+}
+
+/* What the browser draws itself follows the theme too. */
+:root, [data-theme] { accent-color: var(--mx-accent); scrollbar-color: var(--mx-scrollbar) transparent; }
+::selection { background: color-mix(in oklab, var(--mx-accent) 38%, transparent); }
 
 /* Touch: 44px targets (WCAG 2.5.5 / Apple HIG). */
 @media (pointer: coarse) {

@@ -270,10 +270,12 @@ describe('a blocked submit', () => {
       const form = root.querySelector('form')!;
       const el = form.firstElementChild as HTMLElement;
       const box = (e: Element) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
-      const before = [box(el), ...deepAll(el.shadowRoot!).filter((e) => e.matches('button, [role]')).map(box)];
+      /* the error line under the field is new; the controls themselves must stay */
+      const parts = () => deepAll(el.shadowRoot!).filter((e) => e.matches('button, [role]') && !e.closest('.error') && !(e.getRootNode() as ShadowRoot).host?.closest('.error')).map(box);
+      const before = [box(el)[0], ...parts()];
       expectSubmitBlocked(form);
       await settle();
-      expect([box(el), ...deepAll(el.shadowRoot!).filter((e) => e.matches('button, [role]')).map(box)], markup).toEqual(before);
+      expect([box(el)[0], ...parts()], markup).toEqual(before);
       root.remove();
     }
   });

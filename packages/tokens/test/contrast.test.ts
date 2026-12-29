@@ -24,18 +24,35 @@ const lum = (hex: string) => {
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 };
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
-const hex = (name: string) => { const v = resolve(light, light[name] ?? ''); expect(v, name).toMatch(/^#[0-9a-f]{6}$/i); return v; };
+type Rgb = [number, number, number];
+const rgb = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+const toHex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+/** A token as an opaque colour on `ground` (rgba() values are laid over it). */
+const on = (vars: Record<string, string>, name: string, ground: string): string => {
+  const v = resolve(vars, vars[name] ?? '');
+  const a = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(v);
+  if (a) { const g = rgb(ground), k = +a[4]!; return toHex([1, 2, 3].map((i) => +a[i]! * k + g[i - 1]! * (1 - k)) as Rgb); }
+  expect(v, name).toMatch(/^#[0-9a-f]{6}$/i);
+  return v;
+};
+const SURFACES = ['--mx-bg-sunken', '--mx-bg', '--mx-surface', '--mx-surface-raised', '--mx-surface-overlay', '--mx-surface-control', '--mx-surface-control-hover'];
+const MIN: [string, number][] = [
+  ['--mx-text', 7], ['--mx-text-secondary', 7], ['--mx-text-muted', 4.5], ['--mx-text-faint', 3], ['--mx-accent-text', 4.5],
+  ['--mx-success-text', 4.5], ['--mx-warning-text', 4.5], ['--mx-danger-text', 4.5],
+  ['--mx-status-progress', 3], ['--mx-status-review', 3], ['--mx-status-done', 3], ['--mx-focus', 3], ['--mx-border-control', 1.85],
+];
 
-describe('light theme contrast (WCAG 2.x)', () => {
-  const grounds = { white: '#ffffff', bg: hex('--mx-bg'), surface: hex('--mx-surface') };
-  it.each([
-    ['--mx-text', 7],
-    ['--mx-text-secondary', 7],
-    ['--mx-text-muted', 4.5],
-    ['--mx-text-faint', 3],
-    ['--mx-danger', 4.5],
-  ])('%s ≥ %s:1 on white, --mx-bg and --mx-surface', (name, min) => {
-    for (const [g, c] of Object.entries(grounds)) expect(ratio(hex(name), c), `${name} on ${g}`).toBeGreaterThanOrEqual(min);
+describe.each([['dark', root], ['light', light]] as const)('%s theme contrast (WCAG 2.x), every surface', (theme, vars) => {
+  it.each(MIN)('%s ≥ %s:1', (name, min) => {
+    for (const s of SURFACES) { const g = on(vars, s, '#000000'); expect(ratio(on(vars, name, g), g), `${name} on ${s}`).toBeGreaterThanOrEqual(min); }
+  });
+  it('text on fills', () => {
+    expect(ratio(on(vars, '--mx-on-accent', '#000000'), on(vars, '--mx-accent', '#000000'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(on(vars, '--mx-on-danger', '#000000'), on(vars, '--mx-danger-fill', '#000000'))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('prefers-contrast: more brings control borders to 3:1', () => {
+    const more = { ...vars, ...block(theme === 'dark' ? /@media \(prefers-contrast: more\) \{\s*:root, \[data-theme="dark"\]\s*/ : /:root\[data-theme="light"\], \[data-theme="light"\]\s*/) };
+    for (const s of SURFACES) { const g = on(more, s, '#000000'); expect(ratio(on(more, '--mx-border-control', g), g), s).toBeGreaterThanOrEqual(3); }
   });
 });
 
@@ -44,6 +61,7 @@ describe('data-theme="auto"', () => {
     const auto = block(/@media \(prefers-color-scheme: light\)\s*\{\s*:root\[data-theme="auto"\],\s*\[data-theme="auto"\]\s*/);
     const lightOnly = block(/:root\[data-theme="light"\],\s*\[data-theme="light"\]\s*/);
     expect(auto).toEqual(lightOnly);
+    expect(Object.keys(lightOnly).length).toBeGreaterThan(35);
   });
 });
 
