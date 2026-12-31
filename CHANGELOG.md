@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Icon `table`.
+
 ## 0.10.0 — 2026-12-31
 
 The atoms follow the flat look: tone instead of outlines, bigger controls, one colour for "chosen".

@@ -57,6 +57,7 @@ export const ICONS: Record<string, SVGTemplateResult> = {
   template: svg`<rect x="2.75" y="2.75" width="10.5" height="10.5" rx="2" stroke-dasharray="2 1.5"/><path d="M5.5 6h5M5.5 8.5h3"/>`,
   mail: svg`<rect x="2.25" y="3.5" width="11.5" height="9" rx="1.5"/><path d="m2.75 4.5 5.25 4 5.25-4"/>`,
   keyboard: svg`<rect x="1.75" y="4" width="12.5" height="8" rx="1.5"/><path d="M4.5 6.75h.01M7 6.75h.01M9.5 6.75h.01M12 6.75h-.5M5 9.5h6"/>`,
+  table: svg`<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.75"/><path d="M1.75 6.25h12.5M1.75 9.75h12.5M6 6.25v7"/>`,
   /* v12 whiteboards: the section and its tools */
   whiteboard: svg`<rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25"/><path d="M5.5 13.75 8 11.25l2.5 2.5"/><path d="m4.5 8.5 2-2.25 1.75 1.5 3-3"/>`,
   pointer: svg`<path d="m4 2.5 8 5.25-3.5.75L10.5 12.5l-1.5.75-2-4-2.75 2.25z"/>`,
