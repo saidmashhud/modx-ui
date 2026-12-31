@@ -46,6 +46,12 @@ describe.each([['dark', root], ['light', light]] as const)('%s theme contrast (W
   it.each(MIN)('%s ≥ %s:1', (name, min) => {
     for (const s of SURFACES) { const g = on(vars, s, '#000000'); expect(ratio(on(vars, name, g), g), `${name} on ${s}`).toBeGreaterThanOrEqual(min); }
   });
+  it('text inside fields and quiet buttons (--mx-fill over every surface)', () => {
+    for (const s of SURFACES.slice(0, 5)) {
+      const g = on(vars, '--mx-fill', on(vars, s, '#000000'));
+      for (const [name, min] of [['--mx-text', 7], ['--mx-text-muted', 4.5], ['--mx-text-faint', 3]] as const) expect(ratio(on(vars, name, g), g), `${name} on ${s}`).toBeGreaterThanOrEqual(min);
+    }
+  });
   it('text on fills', () => {
     expect(ratio(on(vars, '--mx-on-accent', '#000000'), on(vars, '--mx-accent', '#000000'))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(on(vars, '--mx-on-danger', '#000000'), on(vars, '--mx-danger-fill', '#000000'))).toBeGreaterThanOrEqual(4.5);

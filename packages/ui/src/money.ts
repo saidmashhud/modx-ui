@@ -341,7 +341,7 @@ export class MxMoneyInput extends MxElement {
 
   static styles = [base, fieldCss, css`
     :host { display: block; }
-    .control { display: flex; align-items: center; gap: var(--mx-space-2); padding-inline: var(--mx-space-3) var(--mx-space-1); color: var(--mx-text-muted); }
+    .control { display: flex; align-items: center; gap: var(--mx-space-2); padding-inline: var(--mx-space-4) 6px; color: var(--mx-text-muted); }
     :host([disabled]) .control, .control.off { opacity: 0.5; }
     input { flex: 1; min-width: 0; height: calc(var(--mx-control-md) - 2px); border: 0; outline: 0; padding: 0; background: transparent;
       color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); font-variant-numeric: tabular-nums; text-align: end; }
@@ -351,7 +351,7 @@ export class MxMoneyInput extends MxElement {
     input:focus-visible { box-shadow: none; }
     .cur { position: relative; display: inline-flex; align-items: center; flex: none; }
     select { appearance: none; border: 0; margin: 0; height: calc(var(--mx-control-md) - 8px); padding-block: 0; padding-inline: var(--mx-space-2) 20px;
-      border-radius: var(--mx-radius-sm); background: var(--mx-surface-active); color: var(--mx-text-secondary); font: inherit;
+      border-radius: var(--mx-radius-full); background: var(--mx-fill); color: var(--mx-text-secondary); font: inherit;
       font-size: var(--mx-text-sm); font-weight: var(--mx-weight-medium); cursor: pointer; }
     select:hover { color: var(--mx-text); }
     select:focus-visible { box-shadow: var(--mx-focus-ring); }

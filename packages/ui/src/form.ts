@@ -6,10 +6,10 @@ import { position } from './overlay.js';
 import './icons.js';
 
 const textCss = css`
-  .control { display: flex; align-items: center; gap: var(--mx-space-2); padding: 0 var(--mx-space-3); color: var(--mx-text-muted); }
+  .control { display: flex; align-items: center; gap: var(--mx-space-2); padding: 0 var(--mx-space-4); color: var(--mx-text-muted); }
   :host([bare]) .control { padding: 0; }
   :host([disabled]) .control, .control.off { opacity: 0.5; }
-  .control.ro { background: var(--mx-surface-hover); border-color: var(--mx-border); }
+  .control.ro { background: transparent; border-color: var(--mx-border); }
   input, textarea {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--mx-text); caret-color: var(--mx-focus);
     font: inherit; font-size: var(--mx-field-size);
@@ -488,22 +488,23 @@ export class MxSegmented extends MxElement {
   }
   static styles = [base, css`
     :host { display: inline-flex; max-width: 100%; min-width: 0; }
-    .group { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--mx-radius-full); background: var(--mx-bg-sunken); border: 1px solid var(--mx-border);
+    .group { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--mx-radius-full); background: var(--mx-fill);
       box-sizing: border-box; height: var(--mx-control-md); max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; scroll-snap-type: inline proximity;
       --l: 0px; --r: 0px; mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
     :host([size='sm']) .group { height: var(--mx-control-sm); }
     /* collapse: icon-only options on phones (label stays the accessible name) */
     @media (max-width: 720px) { :host([collapse]) .lbl { display: none; } }
     button {
-      display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--mx-space-2); box-sizing: border-box;
-      border-radius: var(--mx-radius-full); color: var(--mx-text-muted); font-size: var(--mx-text-sm); cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--mx-space-3); box-sizing: border-box;
+      border-radius: var(--mx-radius-full); color: var(--mx-text-muted); font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); cursor: pointer; white-space: nowrap;
       flex: none; -webkit-tap-highlight-color: transparent; scroll-snap-align: center;
       transition: background-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }
     button:hover { color: var(--mx-text); }
-    button[aria-checked='true'] { background: var(--mx-surface-overlay); color: var(--mx-text); box-shadow: 0 0 0 1px var(--mx-border-strong), var(--mx-shadow-raised); }
+    button[aria-checked='true'] { background: var(--mx-brand); color: var(--mx-on-brand); }
     /* inside the button: the strip scrolls and would cut a ring drawn around it */
     button:focus-visible { outline: 2px solid var(--mx-focus); outline-offset: -2px; box-shadow: none; }
+    button[aria-checked='true']:focus-visible { outline-color: var(--mx-on-brand); outline-offset: -4px; }
     @media (forced-colors: active) { button[aria-checked='true'] { border: 1px solid Highlight; } }
   `];
   private pick(v: string) {
@@ -645,16 +646,16 @@ export class MxSwitch extends MxElement {
     :host { display: inline-flex; width: fit-content; justify-self: start; align-self: center; }
     button { display: inline-flex; align-items: center; gap: var(--mx-space-2); cursor: pointer; font-size: var(--mx-text-md); color: var(--mx-text-secondary); }
     :host([disabled]) button, button[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
-    .track { position: relative; width: 32px; height: 18px; flex: none; border-radius: 9px; background: var(--mx-surface-active);
-      box-shadow: inset 0 0 0 1px var(--mx-border-control); transition: background-color var(--mx-duration-color) var(--mx-ease-out), box-shadow var(--mx-duration-color) var(--mx-ease-out); }
-    .thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--mx-text-muted);
+    .track { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--mx-fill-active);
+      box-shadow: inset 0 0 0 1px transparent; transition: background-color var(--mx-duration-color) var(--mx-ease-out), box-shadow var(--mx-duration-color) var(--mx-ease-out); }
+    .thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--mx-text-muted);
       transition: transform var(--mx-duration-base) var(--mx-ease-out), background-color var(--mx-duration-color) var(--mx-ease-out); }
-    button:not([aria-disabled='true']):hover .track { box-shadow: inset 0 0 0 1px var(--mx-text-muted); }
+    button:not([aria-disabled='true']):hover .track { background: var(--mx-fill-active); }
     button:not([aria-disabled='true']):hover .thumb { background: var(--mx-text); }
     :host([checked]) .track { background: var(--mx-accent); box-shadow: inset 0 0 0 1px var(--mx-accent-edge); }
     :host([checked]) button:not([aria-disabled='true']):hover .track { background: var(--mx-accent-hover); box-shadow: inset 0 0 0 1px var(--mx-accent-edge); }
-    :host([checked]) button .thumb, :host([checked]) button:not([aria-disabled='true']):hover .thumb { transform: translateX(14px); background: var(--mx-on-accent); }
-    :host([checked]:dir(rtl)) button .thumb, :host([checked]:dir(rtl)) button:not([aria-disabled='true']):hover .thumb { transform: translateX(-14px); }
+    :host([checked]) button .thumb, :host([checked]) button:not([aria-disabled='true']):hover .thumb { transform: translateX(16px); background: var(--mx-on-accent); }
+    :host([checked]:dir(rtl)) button .thumb, :host([checked]:dir(rtl)) button:not([aria-disabled='true']):hover .thumb { transform: translateX(-16px); }
     /* touch: 44 px to hit, whatever the row looks like */
     @media (pointer: coarse) { button { position: relative; } button::after { content: ''; position: absolute; inset: -13px -4px; } }
     @media (forced-colors: active) { .track { border: 1px solid ButtonText; } .thumb { background: ButtonText; } :host([checked]) .track { background: Highlight; } }

@@ -108,15 +108,15 @@ export class MxButton extends MxElement {
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: var(--mx-space-2);
       height: var(--mx-control-md); padding: 0 var(--mx-space-4); border-radius: var(--mx-radius-full);
-      border: 1px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--fg);
-      font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); letter-spacing: 0.005em; white-space: nowrap;
+      border: 1px solid transparent; background: var(--mx-fill); background-clip: border-box; color: var(--fg);
+      font-size: var(--mx-text-base); font-weight: var(--mx-weight-medium); letter-spacing: -0.01em; white-space: nowrap;
       cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; width: 100%; position: relative;
       transition: background-color var(--mx-duration-color) var(--mx-ease-out), border-color var(--mx-duration-color) var(--mx-ease-out), color var(--mx-duration-color) var(--mx-ease-out);
     }
-    button:hover { background: var(--mx-surface-control-hover); border-color: var(--mx-text-muted); }
-    button:active { background: linear-gradient(var(--mx-surface-active), var(--mx-surface-active)) var(--mx-surface-control); }
+    button:hover { background: var(--mx-fill-hover); }
+    button:active { background: var(--mx-fill-active); }
     @media (prefers-reduced-motion: no-preference) { button:active { scale: 0.98; } }
-    :host([pressed]) button { background: linear-gradient(var(--mx-surface-active), var(--mx-surface-active)) var(--mx-surface-control); }
+    :host([pressed]) button { background: var(--mx-fill-active); }
 
     :host([variant='primary']) { --fg: var(--mx-on-accent); }
     :host([variant='primary']) button { background: var(--mx-accent); border-color: transparent; }
@@ -131,16 +131,17 @@ export class MxButton extends MxElement {
     :host([variant='ghost']) button:active, :host([variant='ghost'][pressed]) button { background: var(--mx-surface-active); }
 
     :host([variant='danger']) { --fg: var(--mx-danger-text); }
-    :host([variant='danger']) button { background: transparent; border-color: color-mix(in oklab, var(--mx-danger-text) 45%, transparent); }
+    :host([variant='danger']) button { background: var(--mx-danger-subtle); }
     /* hover: a faint wash, and the text a step towards --mx-text so it keeps 4.5:1 on the wash (both themes) */
     :host([variant='danger']:hover) { --fg: color-mix(in oklab, var(--mx-danger-text) 85%, var(--mx-text)); }
-    :host([variant='danger']) button:hover { background: var(--mx-danger-subtle); border-color: var(--mx-danger-text); }
+    :host([variant='danger']) button:hover { background: color-mix(in oklab, var(--mx-danger) 18%, transparent); }
     :host([variant='danger'][solid]) { --fg: var(--mx-on-danger); }
     :host([variant='danger'][solid]) button { background: var(--mx-danger-fill); border-color: transparent; }
     :host([variant='danger'][solid]) button:hover { background: color-mix(in oklab, var(--mx-danger-fill) 88%, #000); }
 
-    :host([size='sm']) button { height: var(--mx-control-sm); padding: 0 var(--mx-space-3); font-size: var(--mx-text-sm); gap: var(--mx-space-1); }
-    :host([size='lg']) button { height: var(--mx-control-lg); padding: 0 var(--mx-space-5); }
+    :host([size='sm']) button { height: var(--mx-control-sm); padding: 0 var(--mx-space-3); font-size: var(--mx-text-md); gap: 6px; }
+    :host([size='lg']) button { height: var(--mx-control-lg); padding: 0 var(--mx-space-6); font-size: var(--mx-text-lg); letter-spacing: -0.015em; }
+    @media (prefers-contrast: more) { button { border-color: var(--mx-border-control); } }
     :host([size='xl']) button {
       height: var(--mx-control-xl); padding: 0 var(--mx-space-8); font-size: var(--mx-text-lg); letter-spacing: -0.01em;
     }
@@ -150,7 +151,9 @@ export class MxButton extends MxElement {
     :host([arrow][size='lg']) { --side: var(--mx-control-lg); }
     :host([arrow][size='xl']) { --side: var(--mx-control-xl); }
     .go { position: absolute; inset-block: -1px; inset-inline-start: 100%; width: var(--side); display: grid; place-items: center; border-radius: 50%; background: inherit; border: inherit; }
-    .go mx-icon { transition: transform var(--mx-duration-base) var(--mx-ease-out); }
+    /* the neck between the pill and the circle: one shape, not two that touch */
+    .go::before { content: ''; position: absolute; inset-block: 35%; inset-inline: calc(var(--side) * -0.22) auto; width: calc(var(--side) * 0.44); background: inherit; }
+    .go mx-icon { position: relative; transition: transform var(--mx-duration-base) var(--mx-ease-out); }
     button:hover .go mx-icon { transform: translate(2px, -2px); }
     :host(:dir(rtl)) .go mx-icon { scale: -1 1; }
     .text { display: contents; }

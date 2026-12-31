@@ -7,10 +7,10 @@
   --mx-gray-100: #f2f1f3;
   --mx-gray-200: #e4e3e6;
   --mx-gray-300: #c4c4c6;
-  --mx-gray-400: #a3a3a3;
+  --mx-gray-400: #aaaaac;
   --mx-gray-450: #8a8a8a;
-  --mx-gray-500: #7d7e82;
-  --mx-gray-550: #6b6c70;
+  --mx-gray-500: #86878b;
+  --mx-gray-550: #5f6064;
   --mx-gray-600: #5a5b5f;
   --mx-gray-700: #3a3b3f;
   --mx-gray-800: #28282c;
@@ -25,16 +25,9 @@
   --mx-lime-500: #b2e232;
   --mx-pink-300: #ffa3f0;
   --mx-lilac-300: #c2adff;
-  --mx-lilac-700: #5a35c6;
   --mx-ink: #0b0b0c;
   --mx-brand: var(--mx-lime-400);
   --mx-on-brand: var(--mx-ink);
-
-  --mx-indigo-100: #dad9ff;
-  --mx-indigo-200: #c0bfff;
-  --mx-indigo-400: #5b58ff;
-  --mx-indigo-500: #4743ff;
-  --mx-indigo-700: #2a27c3;
 
   --mx-red-500: #f2555a;
   --mx-red-600: #cf3036;
@@ -42,9 +35,8 @@
   --mx-yellow-500: #f2c94c;
   --mx-green-500: #4cb782;
   --mx-teal-500: #26b5ce;
-  --mx-violet-500: #a46bff;
   --mx-blue-500: #4ea7fc;
-  --mx-pink-500: #f26ba5;
+  --mx-pink-500: #f25fd0;
 
   /* typography */
   /* Latin and Cyrillic in one face: a heading that mixes them ("Запуск на 3G") stays in one font */
@@ -98,6 +90,7 @@
   --mx-radius-lg: 14px;
   --mx-radius-xl: 20px;
   --mx-radius-full: 999px;
+  --mx-radius-control: 22px; /* a pill while the field is one line high, a round corner when it grows */
 
   /* motion */
   --mx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -110,18 +103,18 @@
   --mx-duration-enter: 320ms;
 
   /* control heights — one scale for every interactive control (outer, border included):
-     xs 24 static chips/tags · sm 28 dense toolbars, filter chips, nav rows · md 32 default buttons, inputs, selects,
-     segmented, date fields · lg 36 primary forms (auth, dialogs) · xl 48 marketing CTA */
+     xs 24 static chips/tags · sm 30 dense toolbars, filter chips, nav rows · md 36 default buttons, inputs, selects,
+     segmented, date fields · lg 44 primary forms (auth, dialogs) · xl 56 marketing CTA */
   --mx-control-xs: 24px;
-  --mx-control-sm: 28px;
-  --mx-control-md: 32px;
-  --mx-control-lg: 36px;
-  --mx-control-xl: 48px;
+  --mx-control-sm: 30px;
+  --mx-control-md: 36px;
+  --mx-control-lg: 44px;
+  --mx-control-xl: 56px;
 
   /* layout */
   --mx-sidebar-width: 236px;
-  --mx-row-height: 36px;
-  --mx-header-height: 44px;
+  --mx-row-height: 40px;
+  --mx-header-height: 52px;
   --mx-z-popover: 40;
   --mx-z-dialog: 50;
   --mx-z-toast: 60;
@@ -163,7 +156,11 @@
   --mx-danger: var(--mx-red-500);
   --mx-success: var(--mx-green-500);
   --mx-warning: var(--mx-orange-500);
-  /* fields and secondary buttons; their border stands out more than a divider */
+  /* the ground of fields and quiet buttons: a flat tone over whatever is below, instead of an outline */
+  --mx-fill: rgba(255, 255, 255, 0.08);
+  --mx-fill-hover: rgba(255, 255, 255, 0.14);
+  --mx-fill-active: rgba(255, 255, 255, 0.19);
+  /* checkboxes and radios */
   --mx-surface-control: var(--mx-gray-850);
   --mx-surface-control-hover: #2b2b2f;
   --mx-border-control: rgba(255, 255, 255, 0.25);
@@ -180,7 +177,7 @@
   --mx-status-progress: var(--mx-yellow-500);
   --mx-status-review: var(--mx-green-500);
   --mx-status-done: var(--mx-focus);
-  --mx-focus: var(--mx-lilac-300);
+  --mx-focus: var(--mx-lime-400);
   /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
   --mx-accent-edge: transparent;
   --mx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -217,7 +214,11 @@
   --mx-danger: var(--mx-red-500);
   --mx-success: var(--mx-green-500);
   --mx-warning: var(--mx-orange-500);
-  /* fields and secondary buttons; their border stands out more than a divider */
+  /* the ground of fields and quiet buttons: a flat tone over whatever is below, instead of an outline */
+  --mx-fill: rgba(255, 255, 255, 0.08);
+  --mx-fill-hover: rgba(255, 255, 255, 0.14);
+  --mx-fill-active: rgba(255, 255, 255, 0.19);
+  /* checkboxes and radios */
   --mx-surface-control: var(--mx-gray-850);
   --mx-surface-control-hover: #2b2b2f;
   --mx-border-control: rgba(255, 255, 255, 0.25);
@@ -234,7 +235,7 @@
   --mx-status-progress: var(--mx-yellow-500);
   --mx-status-review: var(--mx-green-500);
   --mx-status-done: var(--mx-focus);
-  --mx-focus: var(--mx-lilac-300);
+  --mx-focus: var(--mx-lime-400);
   /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
   --mx-accent-edge: transparent;
   --mx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -260,9 +261,9 @@
   /* WCAG on white and --mx-bg: muted ≥ 4.5:1 (body text), faint ≥ 3:1 (placeholders, hints — never the only
    * carrier of meaning), danger ≥ 4.5:1 (error messages). Checked in test/contrast.test.ts. */
   --mx-text-muted: var(--mx-gray-550);
-  --mx-text-faint: #808185;
+  --mx-text-faint: #75767a;
   --mx-danger: var(--mx-red-600);
-  --mx-accent-text: var(--mx-lilac-700);
+  --mx-accent-text: var(--mx-ink);
   /* black on white; the brand colour fills, it never writes */
   --mx-accent: var(--mx-ink);
   --mx-accent-hover: #323236;
@@ -272,7 +273,11 @@
   --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 2px 4px rgba(29, 30, 31, 0.06), 0 12px 32px rgba(29, 30, 31, 0.12);
   --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 4px 12px rgba(29, 30, 31, 0.08), 0 24px 64px rgba(29, 30, 31, 0.18);
   --mx-backdrop: rgba(29, 30, 31, 0.35);
-  /* fields and secondary buttons; their border stands out more than a divider */
+  /* the ground of fields and quiet buttons: a flat tone over whatever is below, instead of an outline */
+  --mx-fill: rgba(11, 11, 12, 0.07);
+  --mx-fill-hover: rgba(11, 11, 12, 0.11);
+  --mx-fill-active: rgba(11, 11, 12, 0.16);
+  /* checkboxes and radios */
   --mx-surface-control: var(--mx-gray-0);
   --mx-surface-control-hover: var(--mx-gray-75);
   --mx-border-control: #a9aaae;
@@ -288,8 +293,8 @@
   --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 10%, transparent);
   --mx-status-progress: #a87400;
   --mx-status-review: #1f7a4d;
-  --mx-status-done: var(--mx-lilac-700);
-  --mx-focus: var(--mx-lilac-700);
+  --mx-status-done: var(--mx-ink);
+  --mx-focus: var(--mx-ink);
   /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
   --mx-accent-edge: transparent;
   --mx-shadow-raised: 0 1px 2px rgba(29, 30, 31, 0.08), 0 2px 8px rgba(29, 30, 31, 0.05);
@@ -317,9 +322,9 @@
     /* WCAG on white and --mx-bg: muted ≥ 4.5:1 (body text), faint ≥ 3:1 (placeholders, hints — never the only
      * carrier of meaning), danger ≥ 4.5:1 (error messages). Checked in test/contrast.test.ts. */
     --mx-text-muted: var(--mx-gray-550);
-    --mx-text-faint: #808185;
+    --mx-text-faint: #75767a;
     --mx-danger: var(--mx-red-600);
-    --mx-accent-text: var(--mx-lilac-700);
+    --mx-accent-text: var(--mx-ink);
     /* black on white; the brand colour fills, it never writes */
     --mx-accent: var(--mx-ink);
     --mx-accent-hover: #323236;
@@ -329,7 +334,10 @@
     --mx-shadow-popover: 0 0 0 1px var(--mx-gray-200), 0 2px 4px rgba(29, 30, 31, 0.06), 0 12px 32px rgba(29, 30, 31, 0.12);
     --mx-shadow-dialog: 0 0 0 1px var(--mx-gray-200), 0 4px 12px rgba(29, 30, 31, 0.08), 0 24px 64px rgba(29, 30, 31, 0.18);
     --mx-backdrop: rgba(29, 30, 31, 0.35);
-    /* fields and secondary buttons; their border stands out more than a divider */
+    --mx-fill: rgba(11, 11, 12, 0.07);
+    --mx-fill-hover: rgba(11, 11, 12, 0.11);
+    --mx-fill-active: rgba(11, 11, 12, 0.16);
+    /* checkboxes and radios */
     --mx-surface-control: var(--mx-gray-0);
     --mx-surface-control-hover: var(--mx-gray-75);
     --mx-border-control: #a9aaae;
@@ -345,8 +353,8 @@
     --mx-danger-subtle: color-mix(in oklab, var(--mx-danger) 10%, transparent);
     --mx-status-progress: #a87400;
     --mx-status-review: #1f7a4d;
-    --mx-status-done: var(--mx-lilac-700);
-    --mx-focus: var(--mx-lilac-700);
+    --mx-status-done: var(--mx-ink);
+    --mx-focus: var(--mx-ink);
     /* a rim on accent fills (checkbox, switch), for a brand colour too close to the ground */
     --mx-accent-edge: transparent;
     --mx-shadow-raised: 0 1px 2px rgba(29, 30, 31, 0.08), 0 2px 8px rgba(29, 30, 31, 0.05);
@@ -369,8 +377,8 @@
 
 /* Touch: 44px targets (WCAG 2.5.5 / Apple HIG). */
 @media (pointer: coarse) {
-  :root { --mx-row-height: 44px; --mx-header-height: 52px; --mx-field-size: 16px;
-    --mx-control-sm: 32px; --mx-control-md: 36px; --mx-control-lg: 44px; }
+  :root { --mx-row-height: 44px; --mx-header-height: 56px; --mx-field-size: 16px;
+    --mx-control-sm: 32px; --mx-control-md: 40px; --mx-control-lg: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

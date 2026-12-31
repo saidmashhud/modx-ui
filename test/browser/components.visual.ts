@@ -206,7 +206,7 @@ describe('menus and questions', () => {
       root.querySelector('mx-command-list')!.items = [{ value: 'a', label: 'Edit', icon: 'edit', shortcut: ['E'] }, { value: 'b', label: 'Move to', icon: 'folder', items: [{ value: 'c', label: 'Team' }] }, { value: 'd', label: 'Copy', icon: 'copy', disabled: true }, { value: 'x', label: 'Delete', icon: 'trash', danger: true, separator: true }];
       root.querySelector('mx-command-list')!.selected = ['b'];
       root.querySelector('mx-breadcrumbs')!.items = ['Acme', 'Build', 'Core', 'Docs'].map((label) => ({ label, href: `/${label}` }));
-      root.querySelector('mx-avatar-group')!.people = ['Ada Byron', 'Alan Turing', 'Grace Hopper', 'Kurt Godel', 'Emmy Noether', 'Max Born'].map((name, i) => ({ name, color: ['#4743ff', '#c2410c', '#0f766e', '#9333ea'][i % 4] }));
+      root.querySelector('mx-avatar-group')!.people = ['Ada Byron', 'Alan Turing', 'Grace Hopper', 'Kurt Godel', 'Emmy Noether', 'Max Born'].map((name, i) => ({ name, color: ['#4ea7fc', '#c2410c', '#0f766e', '#b45309'][i % 4] }));
       await settle();
       await tick(300);
       await shot(root, `menus-${theme}`);

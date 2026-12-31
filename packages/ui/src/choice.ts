@@ -3,15 +3,15 @@ import { base, define, directionOf, inlineStep, kitStrings, MxElement, validatio
 import { FormControl } from './form-control.js';
 import './icons.js';
 
-/* The box and dot share one look: 16 px, the field border, the accent when on. */
+/* The box and dot share one look: 18 px, the field border, the accent when on. */
 const choiceCss = css`
   :host { display: inline-flex; width: fit-content; max-width: 100%; vertical-align: middle; }
   .row { display: inline-flex; align-items: flex-start; gap: var(--mx-space-2); cursor: pointer; font-size: var(--mx-text-md);
     color: var(--mx-text-secondary); line-height: var(--mx-leading-normal); -webkit-tap-highlight-color: transparent; border-radius: var(--mx-radius-sm); }
   .row:focus-visible { outline: none; box-shadow: none; }
   .row:focus-visible .mark { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--mx-focus-ring); }
-  .mark { position: relative; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-block-start: calc((1lh - 16px) / 2);
-    border: 1px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--mx-on-accent);
+  .mark { position: relative; flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-block-start: calc((1lh - 18px) / 2);
+    border: 1.5px solid var(--mx-border-control); background: var(--mx-surface-control); color: var(--mx-on-accent);
     transition: background-color var(--mx-duration-color) var(--mx-ease-out), border-color var(--mx-duration-color) var(--mx-ease-out); }
   .row:hover .mark { border-color: var(--mx-text-muted); }
   .label:empty, .label[hidden] { display: none; }

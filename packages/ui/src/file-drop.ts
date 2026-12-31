@@ -170,18 +170,18 @@ export class MxFileDrop extends MxElement {
     .field { display: grid; gap: 6px; }
     .lbl { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
     .zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--mx-space-2); padding: var(--mx-space-6) var(--mx-space-4);
-      border: 1px dashed var(--mx-border-control); border-radius: var(--mx-radius-lg); background: var(--mx-bg-sunken); text-align: center;
+      border: 2px dashed var(--mx-border-control); border-radius: var(--mx-radius-xl); background: transparent; text-align: center;
       color: var(--mx-text-muted); font-size: var(--mx-text-md); cursor: pointer;
       transition: border-color var(--mx-duration-color) var(--mx-ease-out), background-color var(--mx-duration-color) var(--mx-ease-out); }
     .zone:hover { border-color: var(--mx-text-faint); }
     .zone.drag { border-color: var(--mx-accent); border-style: solid; background: var(--mx-surface-selected); color: var(--mx-text); }
     :host([disabled]) .zone, .zone.off { opacity: 0.5; cursor: default; pointer-events: none; }
-    .glyph { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--mx-radius-lg); border: 1px solid var(--mx-border-strong); color: var(--mx-accent-text); }
+    .glyph { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--mx-fill); color: var(--mx-text); }
     .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
     .browse { box-sizing: border-box; position: relative; display: inline-flex; align-items: center; height: var(--mx-control-sm); padding: 0 var(--mx-space-3);
-      border-radius: var(--mx-radius-md); border: 1px solid var(--mx-border-strong); background: var(--mx-surface); color: var(--mx-text);
+      border-radius: var(--mx-radius-full); background: var(--mx-fill); color: var(--mx-text);
       font-size: var(--mx-text-md); font-weight: var(--mx-weight-medium); cursor: pointer; }
-    .browse:hover { background: var(--mx-surface-hover); }
+    .browse:hover { background: var(--mx-fill-hover); }
     .browse:focus-visible { box-shadow: var(--mx-focus-ring); }
     .hint { font-size: var(--mx-text-sm); color: var(--mx-text-muted); }
     /* touch screens: nothing to drag — just the button */

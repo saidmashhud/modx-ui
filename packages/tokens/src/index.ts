@@ -6,9 +6,9 @@ export const token = {
   border: 'var(--mx-border)',
 } as const;
 
-/** Palette used for user-picked colors (labels, projects, teams, avatars). */
+/** Palette offered for user-picked colors (labels, projects, teams, avatars). */
 export const swatches = [
-  '#4743ff', '#a46bff', '#26b5ce', '#4cb782', '#f2c94c', '#f2994a', '#f2555a', '#a3a3a3',
+  '#4ea7fc', '#26b5ce', '#4cb782', '#c9f751', '#f2c94c', '#f2994a', '#f2555a', '#f25fd0', '#a3a3a3',
 ] as const;
 
 /** `auto` follows the system (prefers-color-scheme): light when it asks for light, dark otherwise. */

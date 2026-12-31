@@ -8,18 +8,19 @@ import './icons.js';
  */
 export const fieldCss = css`
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  label { font-size: var(--mx-text-sm); color: var(--mx-text-muted); font-weight: var(--mx-weight-medium); }
+  label { font-size: var(--mx-text-md); color: var(--mx-text); font-weight: var(--mx-weight-medium); }
   label .req { color: var(--mx-danger-text); margin-inline-start: 2px; }
   .control, .trigger {
-    border: 1px solid var(--mx-border-control); border-radius: var(--mx-radius-md); background: var(--mx-surface-control);
-    transition: border-color var(--mx-duration-color) var(--mx-ease-out), box-shadow var(--mx-duration-color) var(--mx-ease-out);
+    border: 1px solid transparent; border-radius: var(--mx-radius-control); background: var(--mx-fill);
+    transition: background-color var(--mx-duration-color) var(--mx-ease-out), border-color var(--mx-duration-color) var(--mx-ease-out), box-shadow var(--mx-duration-color) var(--mx-ease-out);
   }
-  .control:hover, .trigger:hover { border-color: var(--mx-text-muted); }
+  .control:hover, .trigger:hover { background: var(--mx-fill-hover); }
+  @media (prefers-contrast: more) { .control, .trigger { border-color: var(--mx-border-control); } }
   .control:focus-within, .control.open, .trigger:focus-visible, .trigger[aria-expanded='true'] {
-    border-color: var(--mx-focus); box-shadow: 0 0 0 3px color-mix(in oklab, var(--mx-focus) 28%, transparent);
+    background: var(--mx-surface); border-color: var(--mx-focus); box-shadow: 0 0 0 1px var(--mx-focus);
   }
   .control.bad, .trigger.bad { border-color: var(--mx-danger-text); }
-  .control.bad:focus-within, .trigger.bad:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--mx-danger-text) 28%, transparent); }
+  .control.bad:focus-within, .trigger.bad:focus-visible { box-shadow: 0 0 0 1px var(--mx-danger-text); }
   :host([bare]) :is(.control, .trigger) { border-color: transparent; background: transparent; box-shadow: none; }
   :host([bare]) .bad { border-color: var(--mx-danger-text); }
   /* as wide as the control, never wider: an inline field must not grow when it has something to say */

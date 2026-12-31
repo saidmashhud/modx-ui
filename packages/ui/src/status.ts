@@ -184,13 +184,13 @@ export class MxAlert extends MxElement {
   }
 
   static styles = [base, css`
-    :host { display: block; --tone: var(--mx-accent); }
+    :host { display: block; --tone: var(--mx-gray-500); }
     :host([tone='success']) { --tone: var(--mx-success); }
     :host([tone='warning']) { --tone: var(--mx-warning); }
     :host([tone='danger']) { --tone: var(--mx-danger); }
     .box { display: flex; align-items: flex-start; gap: var(--mx-space-3); padding: var(--mx-space-3) var(--mx-space-3) var(--mx-space-3) var(--mx-space-4);
-      border-radius: var(--mx-radius-lg); border: 1px solid color-mix(in oklab, var(--tone) 35%, var(--mx-border));
-      background: color-mix(in oklab, var(--tone) 9%, var(--mx-surface)); color: var(--mx-text); font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
+      border-radius: var(--mx-radius-lg);
+      background: color-mix(in oklab, var(--tone) 16%, var(--mx-surface)); color: var(--mx-text); font-size: var(--mx-text-md); line-height: var(--mx-leading-normal); }
     .ic { display: inline-flex; flex: none; margin-block-start: 2px; color: var(--mx-accent-text); }
     :host([tone='success']) .ic { color: var(--mx-success-text); }
     :host([tone='warning']) .ic { color: var(--mx-warning-text); }
@@ -290,7 +290,7 @@ export class MxBadge extends MxElement {
       border-radius: var(--mx-radius-full); background: var(--mx-accent); color: var(--mx-on-accent);
       font: var(--mx-weight-semibold) var(--mx-text-xs) / 1 var(--mx-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
     :host([tone='danger']) .b { background: var(--mx-danger-fill); color: var(--mx-on-danger); }
-    :host([tone='neutral']) .b { background: var(--mx-surface-active); color: var(--mx-text-secondary); box-shadow: inset 0 0 0 1px var(--mx-border-strong); }
+    :host([tone='neutral']) .b { background: var(--mx-fill-hover); color: var(--mx-text); }
     :host([dot]) .b { min-width: 0; width: 8px; height: 8px; padding: 0; }
     .wrap.on .b { position: absolute; top: 0; inset-inline-end: 0; transform: translate(40%, -40%); box-shadow: 0 0 0 2px var(--mx-bg); }
     :host(:dir(rtl)) .wrap.on .b { transform: translate(-40%, -40%); }

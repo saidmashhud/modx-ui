@@ -234,7 +234,7 @@ define('mx-priority-icon', MxPriorityIcon);
 
 /* ───────────── mx-chip (labels, filters) ───────────── */
 /**
- * A label or filter chip: an optional colour dot, text, and a remove button. With `interactive` the chip is a real
+ * A label or filter chip: text on a flat tint of `color`, and a remove button. An `interactive` chip shows `color` as a dot. With `interactive` the chip is a real
  * button (Tab, Enter, Space; listen for `click` on the element) and `selected` says it is on (`aria-pressed`).
  *
  * @tagname mx-chip
@@ -245,7 +245,7 @@ define('mx-priority-icon', MxPriorityIcon);
  */
 export class MxChip extends MxElement {
   static properties = { color: { type: String }, removable: { type: Boolean }, interactive: { type: Boolean, reflect: true }, selected: { type: Boolean, reflect: true }, toggle: { type: Boolean } };
-  /** Colour of the leading dot. */
+  /** The chip's own colour: a flat tint behind the text (a dot when `interactive`). */
   declare color: string;
   /** Show a remove button (fires `mx-remove`); it is named after the text ("Remove Design"). */
   declare removable: boolean;
@@ -269,12 +269,14 @@ export class MxChip extends MxElement {
   static styles = [base, css`
     :host {
       display: inline-flex; align-items: center; height: var(--mx-control-xs); max-width: 100%; box-sizing: border-box;
-      border: 1px solid var(--mx-border-strong); border-radius: var(--mx-radius-full);
-      color: var(--mx-text-secondary); font-size: var(--mx-text-sm); white-space: nowrap;
+      border: 1px solid transparent; border-radius: var(--mx-radius-sm); background: var(--tint, var(--mx-fill));
+      color: var(--mx-text); font-weight: var(--mx-weight-medium); font-size: var(--mx-text-sm); white-space: nowrap;
     }
-    :host([interactive]) { height: var(--mx-control-sm); }
-    :host([interactive]:hover) { background: var(--mx-surface-hover); color: var(--mx-text); }
-    :host([selected]) { background: var(--mx-surface-selected); border-color: var(--mx-focus); color: var(--mx-text); }
+    :host([interactive]) { height: var(--mx-control-sm); border-radius: var(--mx-radius-full); }
+    :host([interactive]:hover) { background: var(--mx-fill-hover); }
+    :host([selected]), :host([interactive][selected]:hover) { background: var(--mx-brand); color: var(--mx-on-brand); }
+    :host([selected]) .x { color: inherit; }
+    @media (prefers-contrast: more) { :host { border-color: var(--mx-border-control); } }
     .main { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 100%; min-width: 0; padding: 0 8px; border-radius: inherit; }
     button { cursor: pointer; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -289,8 +291,12 @@ export class MxChip extends MxElement {
     }
     @media (forced-colors: active) { :host([selected]) { border: 2px solid Highlight; } }
   `];
+  protected updated() {
+    if (this.color && !this.interactive) this.style.setProperty('--tint', `color-mix(in oklab, ${this.color} 34%, transparent)`);
+    else this.style.removeProperty('--tint');
+  }
   render() {
-    const body = html`${this.color ? html`<span class="dot" style="background:${this.color}"></span>` : html`<slot name="icon"></slot>`}
+    const body = html`${this.color && this.interactive ? html`<span class="dot" style="background:${this.color}"></span>` : html`<slot name="icon"></slot>`}
       <span class="label"><slot @slotchange=${() => this.requestUpdate()}></slot></span>`;
     const text = (this.textContent ?? '').trim();
     return html`${this.interactive
@@ -364,7 +370,7 @@ export class MxEmpty extends MxElement {
   static styles = [base, css`
     :host { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--mx-space-3);
       padding: var(--mx-space-12) var(--mx-space-6); text-align: center; color: var(--mx-text-muted); }
-    .glyph { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--mx-border-strong);
+    .glyph { display: grid; place-items: center; width: 48px; height: 48px; background: var(--mx-fill);
       border-radius: var(--mx-radius-lg); color: var(--mx-accent-text); }
     :host([compact]) { gap: var(--mx-space-2); padding: var(--mx-space-6) var(--mx-space-4); }
     :host([compact]) .glyph { width: 32px; height: 32px; }

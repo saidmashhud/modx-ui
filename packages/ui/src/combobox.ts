@@ -622,8 +622,8 @@ export class MxMultiselect extends MxComboField {
     .control { padding-inline-start: var(--mx-space-1); }
     .control input { padding-inline-start: var(--mx-space-2); }
     .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: var(--mx-control-xs); padding-inline: 8px 4px; box-sizing: border-box;
-      border: 1px solid var(--mx-border-strong); border-radius: var(--mx-radius-full); background: var(--mx-surface-active);
-      color: var(--mx-text-secondary); font-size: var(--mx-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      border-radius: var(--mx-radius-full); background: var(--mx-fill-hover);
+      color: var(--mx-text); font-size: var(--mx-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     :host([size='sm']) .chip { height: 20px; }
     .chip-x { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--mx-text-muted); cursor: pointer; flex: none; }
     .chip-x:hover { color: var(--mx-text); background: var(--mx-surface-hover); }

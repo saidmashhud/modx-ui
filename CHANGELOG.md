@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.10.0 — 2026-12-31
+
+The atoms follow the flat look: tone instead of outlines, bigger controls, one colour for "chosen".
+
+**Changes to make when upgrading**
+
+- `--mx-indigo-*`, `--mx-violet-500` and `--mx-lilac-700` are gone. Links, focus and "done" are ink in the light theme, lime in the dark one.
+- Control heights are 30 / 36 / 44 / 56px (were 28 / 32 / 36 / 48), rows 40px, headers 52px.
+- `mx-chip color`: a flat tint behind the text. The dot stays on `interactive` chips.
+
+**New**
+
+- `--mx-fill`, `--mx-fill-hover`, `--mx-fill-active`: the ground of fields and quiet buttons, over any surface. `--mx-radius-control`.
+- Secondary and danger buttons, fields, pickers and segmented controls have no outline; `prefers-contrast: more` brings it back.
+- The chosen segment, filter chip and preset are filled with `--mx-brand`.
+- `mx-button arrow`: the pill and the circle are joined.
+
 ## 0.9.0 — 2026-12-29
 
 A new look: flat, loud and round. One bright colour fills whole surfaces and black stands on it.

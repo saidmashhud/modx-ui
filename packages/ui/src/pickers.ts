@@ -12,10 +12,10 @@ const triggerCss = css`
   :host([block]) { display: block; }
   .trigger {
     box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--mx-space-2); width: 100%; min-width: 0;
-    height: var(--mx-control-md); padding-block: 0; padding-inline: var(--mx-space-3) var(--mx-space-2);
+    height: var(--mx-control-md); padding-block: 0; padding-inline: var(--mx-space-4) var(--mx-space-3);
     color: var(--mx-text); font-size: var(--mx-field-size); cursor: pointer;
   }
-  :host([size='sm']) .trigger { height: var(--mx-control-sm); font-size: var(--mx-text-sm); padding-inline-start: var(--mx-space-2); }
+  :host([size='sm']) .trigger { height: var(--mx-control-sm); font-size: var(--mx-text-sm); padding-inline: var(--mx-space-3) var(--mx-space-2); }
   :host([size='lg']) .trigger { height: var(--mx-control-lg); }
   :host([disabled]) .trigger, .trigger:disabled { opacity: 0.5; cursor: default; pointer-events: none; }
   :host([bare]) .trigger:hover { background: var(--mx-surface-hover); }
@@ -604,14 +604,14 @@ export class MxDatePicker extends MxElement {
     .top b button:hover { background: var(--mx-surface-hover); }
     .nav { display: grid; place-items: center; width: var(--mx-control-sm); height: var(--mx-control-sm); border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
     .nav:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
-    .typed { box-sizing: border-box; width: 100%; height: var(--mx-control-md); padding: 0 var(--mx-space-2); border: 1px solid var(--mx-border-control);
-      border-radius: var(--mx-radius-md); background: var(--mx-surface-control); color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); }
+    .typed { box-sizing: border-box; width: 100%; height: var(--mx-control-md); padding: 0 var(--mx-space-3); border: 1px solid transparent;
+      border-radius: var(--mx-radius-control); background: var(--mx-fill); color: var(--mx-text); font: inherit; font-size: var(--mx-field-size); }
     .typed:focus { outline: 2px solid transparent; box-shadow: none; border-color: var(--mx-focus); }
     .typed[aria-invalid='true'] { border-color: var(--mx-danger-text); }
     .bad-date { margin: -4px 0 0; font-size: var(--mx-text-sm); color: var(--mx-danger-text); }
     .quick { display: none; gap: var(--mx-space-1); }
     @media (max-width: 640px) { .quick { display: flex; } .quick button { flex: 1; } }
-    .quick button { cursor: pointer; padding: 0 var(--mx-space-2); border: 1px solid var(--mx-border); border-radius: var(--mx-radius-md); font-size: var(--mx-text-sm); color: var(--mx-text-secondary); }
+    .quick button { cursor: pointer; padding: 0 var(--mx-space-2); border-radius: var(--mx-radius-full); background: var(--mx-fill); font-size: var(--mx-text-sm); color: var(--mx-text); }
     table { border-collapse: collapse; width: 100%; table-layout: fixed; }
     th { font: var(--mx-weight-semibold) var(--mx-text-xs)/1 var(--mx-font-sans); letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); text-transform: uppercase; padding: 4px 0; }
     td { padding: 1px; text-align: center; }
@@ -623,7 +623,7 @@ export class MxDatePicker extends MxElement {
     .d, .mo { position: relative; }
     .d.today, .mo.today { font-weight: var(--mx-weight-semibold); color: var(--mx-text); }
     .d.today::after, .mo.today::after { content: ''; position: absolute; bottom: 3px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-    .d.in { background: color-mix(in oklab, var(--mx-accent) 16%, transparent); color: var(--mx-text); border-radius: 0; }
+    .d.in { background: var(--mx-accent-subtle); color: var(--mx-text); border-radius: 0; }
     .d[aria-selected='true'] { background: var(--mx-accent); color: var(--mx-on-accent); }
     .d[aria-disabled='true'] { color: var(--mx-text-faint); text-decoration: line-through; cursor: default; pointer-events: none; }
     .d:focus-visible { box-shadow: var(--mx-focus-ring); }
@@ -1007,9 +1007,9 @@ export class MxDateRangePicker extends MxDatePicker {
   static styles = [...MxDatePicker.styles, css`
     .presets { display: flex; flex-wrap: wrap; gap: var(--mx-space-1); }
     .preset { box-sizing: border-box; height: var(--mx-control-xs); padding: 0 var(--mx-space-2); border-radius: var(--mx-radius-full);
-      border: 1px solid var(--mx-border-strong); font-size: var(--mx-text-sm); color: var(--mx-text-secondary); cursor: pointer; white-space: nowrap; }
-    .preset:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
-    .preset[aria-pressed='true'] { background: var(--mx-surface-selected); border-color: var(--mx-accent); color: var(--mx-text); }
+      background: var(--mx-fill); font-size: var(--mx-text-sm); color: var(--mx-text); cursor: pointer; white-space: nowrap; }
+    .preset:hover { background: var(--mx-fill-hover); }
+    .preset[aria-pressed='true'] { background: var(--mx-brand); color: var(--mx-on-brand); }
     .preset:focus-visible { box-shadow: var(--mx-focus-ring); }
     @media (pointer: coarse) { .preset { height: var(--mx-control-sm); } }
   `];

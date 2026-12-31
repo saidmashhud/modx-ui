@@ -101,7 +101,7 @@ export const DEMOS: Record<string, Demo[]> = {
       js: `
         document.querySelector('#comment').mentions = [
           { id: 'u1', label: 'Ada Lovelace', hint: 'Engineering', color: '#4cb782' },
-          { id: 'u2', label: 'Alan Turing', hint: 'Research', color: '#a46bff' },
+          { id: 'u2', label: 'Alan Turing', hint: 'Research', color: '#f25fd0' },
           { id: 'u3', label: 'Grace Hopper', hint: 'Platform', color: '#f2994a' },
         ];`,
     },
@@ -315,7 +315,7 @@ export const DEMOS: Record<string, Demo[]> = {
         <nav aria-label="Workspace" style="width:240px">
           <mx-nav-item href="#inbox" icon="inbox" count="4" active>Inbox</mx-nav-item>
           <mx-nav-item href="#issues" icon="issues">My issues</mx-nav-item>
-          <mx-nav-item href="#eng" color="#4743ff">Engineering</mx-nav-item>
+          <mx-nav-item href="#eng" color="#4ea7fc">Engineering</mx-nav-item>
           <mx-nav-item href="#eng-mobile" depth="1" icon="layers">Mobile</mx-nav-item>
         </nav>`,
     },
@@ -335,8 +335,8 @@ export const DEMOS: Record<string, Demo[]> = {
       html: `<mx-avatar-group id="people" label="Watchers"></mx-avatar-group>`,
       js: `
         document.querySelector('#people').people = [
-          { name: 'Ada Byron', color: '#4743ff' }, { name: 'Alan Turing', color: '#c2410c' }, { name: 'Grace Hopper', color: '#0f766e' },
-          { name: 'Emmy Noether', color: '#9333ea' }, { name: 'Max Born' }, { name: 'Kurt Godel' },
+          { name: 'Ada Byron', color: '#4ea7fc' }, { name: 'Alan Turing', color: '#c2410c' }, { name: 'Grace Hopper', color: '#0f766e' },
+          { name: 'Emmy Noether', color: '#b45309' }, { name: 'Max Born' }, { name: 'Kurt Godel' },
         ];`,
     },
   ],
@@ -345,7 +345,7 @@ export const DEMOS: Record<string, Demo[]> = {
       title: 'People',
       html: `
         <mx-avatar name="Ada Lovelace" color="#4cb782"></mx-avatar>
-        <mx-avatar name="Alan Turing" color="#a46bff" size="28"></mx-avatar>
+        <mx-avatar name="Alan Turing" color="#f25fd0" size="28"></mx-avatar>
         <mx-avatar name="Grace Hopper" color="#f2994a" size="36"></mx-avatar>
         <mx-avatar></mx-avatar>`,
     },
