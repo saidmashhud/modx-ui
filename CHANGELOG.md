@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `mx-segmented` is one step taller on touch screens, the back button of `mx-breadcrumbs` has a 44px hit area.
 - Icon `table`.
 - Icon: `coins`.
 

@@ -117,6 +117,7 @@ export class MxBreadcrumbs extends MxElement {
       border-radius: var(--mx-radius-md); color: var(--mx-text-muted); cursor: pointer; }
     .back:hover { background: var(--mx-surface-hover); color: var(--mx-text); }
     .back:focus-visible { box-shadow: var(--mx-focus-ring); }
+    @media (pointer: coarse) { .back { position: relative; } .back::after { content: ''; position: absolute; inset: calc((var(--mx-control-sm, 28px) - 44px) / 2); } }
     ol { display: flex; align-items: center; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; overflow: hidden; white-space: nowrap; font-size: var(--mx-text-md); }
     li { display: flex; align-items: center; gap: 2px; min-width: 0; }
     li:not(:last-child) { flex: none; max-width: 200px; }

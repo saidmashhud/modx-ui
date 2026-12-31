@@ -492,6 +492,8 @@ export class MxSegmented extends MxElement {
       box-sizing: border-box; height: var(--mx-control-md); max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; scroll-snap-type: inline proximity;
       --l: 0px; --r: 0px; mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
     :host([size='sm']) .group { height: var(--mx-control-sm); }
+    /* Touch: the strip scrolls, so it would clip a larger hit area drawn around an option; the control itself is one step taller. */
+    @media (pointer: coarse) { .group { height: var(--mx-control-lg); } :host([size='sm']) .group { height: var(--mx-control-md); } button { min-width: 40px; justify-content: center; } }
     /* collapse: icon-only options on phones (label stays the accessible name) */
     @media (max-width: 720px) { :host([collapse]) .lbl { display: none; } }
     button {
