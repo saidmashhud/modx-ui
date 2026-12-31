@@ -378,8 +378,7 @@ export class MxCommandList extends MxElement {
     input::placeholder { color: var(--mx-text-faint); }
     ul:focus-visible { outline: none; box-shadow: none; } /* the active option shows where the keyboard is */
     ul { list-style: none; margin: 0; padding: 4px; overflow-y: auto; max-height: var(--mx-list-max-height, 320px); overscroll-behavior: contain; }
-    .group { padding: 8px 8px 4px; font: var(--mx-weight-semibold) var(--mx-text-xs) / 1 var(--mx-font-sans); text-transform: uppercase;
-      letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); }
+    .group { padding: 8px 8px 4px; font: var(--mx-weight-medium) var(--mx-text-sm) / 1 var(--mx-font-sans); color: var(--mx-text-muted); }
     li[role='option'] {
       display: flex; align-items: center; gap: var(--mx-space-2); height: var(--mx-control-md); padding: 0 var(--mx-space-2);
       border-radius: var(--mx-radius-md); font-size: var(--mx-text-md); color: var(--mx-text-secondary); cursor: pointer; user-select: none;
@@ -594,6 +593,8 @@ export interface PickerOptions {
   placement?: Placement;
   /** Digits pick the option with that `shortcut` while the search is empty (default true). */
   quickKeys?: boolean;
+  /** A short menu: no search field (typing still filters). */
+  nosearch?: boolean;
   onSelect: (value: string, selected: string[]) => void;
   onClose?: () => void;
 }
@@ -606,6 +607,7 @@ export function openPicker(o: PickerOptions): () => void {
   list.selected = o.selected ?? [];
   list.multiple = !!o.multiple;
   list.quickKeys = o.quickKeys ?? true;
+  list.nosearch = !!o.nosearch;
   list.placeholder = o.placeholder ?? kitStrings.search;
   pop.appendChild(list);
   if (o.onBack) { list.heading = o.heading ?? ''; list.back = true; list.addEventListener('mx-back', () => { close(); o.onBack!(); }); }

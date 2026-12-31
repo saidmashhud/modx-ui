@@ -613,7 +613,7 @@ export class MxDatePicker extends MxElement {
     @media (max-width: 640px) { .quick { display: flex; } .quick button { flex: 1; } }
     .quick button { cursor: pointer; padding: 0 var(--mx-space-2); border-radius: var(--mx-radius-full); background: var(--mx-fill); font-size: var(--mx-text-sm); color: var(--mx-text); }
     table { border-collapse: collapse; width: 100%; table-layout: fixed; }
-    th { font: var(--mx-weight-semibold) var(--mx-text-xs)/1 var(--mx-font-sans); letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); text-transform: uppercase; padding: 4px 0; }
+    th { font: var(--mx-weight-semibold) var(--mx-text-xs)/1 var(--mx-font-sans); letter-spacing: var(--mx-tracking-eyebrow); color: var(--mx-text-muted); padding: 4px 0; }
     td { padding: 1px; text-align: center; }
     .d { box-sizing: border-box; width: 100%; height: var(--mx-control-sm); display: grid; place-items: center; border-radius: var(--mx-radius-md);
       font-size: var(--mx-text-md); font-variant-numeric: tabular-nums; color: var(--mx-text); cursor: pointer; }

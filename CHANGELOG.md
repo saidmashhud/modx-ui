@@ -8,6 +8,7 @@ The atoms follow the flat look: tone instead of outlines, bigger controls, one c
 
 **Changes to make when upgrading**
 
+- Icons: `settings` is a gear (it looked like `sun`). `openPicker({ nosearch })` for short menus. Group headings in lists are no longer uppercase.
 - `--mx-indigo-*`, `--mx-violet-500` and `--mx-lilac-700` are gone. Links, focus and "done" are ink in the light theme, lime in the dark one.
 - Control heights are 30 / 36 / 44 / 56px (were 28 / 32 / 36 / 48), rows 40px, headers 52px.
 - `mx-chip color`: a flat tint behind the text. The dot stays on `interactive` chips.
