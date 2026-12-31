@@ -75,6 +75,7 @@ export const ICONS: Record<string, SVGTemplateResult> = {
   'zoom-in': svg`<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3M5 7h4M7 5v4"/>`,
   'zoom-out': svg`<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3M5 7h4"/>`,
   fit: svg`<path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10"/>`,
+  coins: svg`<ellipse cx="6.25" cy="4.25" rx="4.5" ry="2"/><path d="M1.75 4.25v3.5c0 1.1 2 2 4.5 2M1.75 7.75v3.5c0 1.1 2 2 4.5 2M10.75 4.25v1.5"/><ellipse cx="10.25" cy="8.25" rx="4" ry="1.75"/><path d="M6.25 8.25v3.75c0 .97 1.8 1.75 4 1.75s4-.78 4-1.75V8.25"/>`,
   wallet: svg`<path d="M12.75 5.25v-1.5a1 1 0 0 0-1-1h-8a1.5 1.5 0 0 0 0 3h9.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9.5a1.5 1.5 0 0 1-1.5-1.5v-8"/><circle cx="10.75" cy="9.25" r=".75"/>`,
   timeline: svg`<path d="M2.5 2.5v11"/><path d="M4.75 4.5h4.5M7 8h6M5.75 11.5h4"/>`,
   branch: svg`<circle cx="4.5" cy="3.75" r="1.5"/><circle cx="4.5" cy="12.25" r="1.5"/><circle cx="11.5" cy="5.75" r="1.5"/><path d="M4.5 5.25v5.5M11.5 7.25c0 2.5-3 2.5-5.5 4"/>`,
